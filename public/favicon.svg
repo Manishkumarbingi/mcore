@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Deep Forest-Green Background Gradient -->
+    <radialGradient id="forestBg" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#123B2B" />
+      <stop offset="60%" stop-color="#0B281D" />
+      <stop offset="100%" stop-color="#061912" />
+    </radialGradient>
+
+    <!-- Outer Coin Rim Metallic Gold -->
+    <linearGradient id="coinRim" x1="18%" y1="12%" x2="84%" y2="88%">
+      <stop offset="0%" stop-color="#FBF0BE" />
+      <stop offset="30%" stop-color="#DFB949" />
+      <stop offset="68%" stop-color="#B58922" />
+      <stop offset="100%" stop-color="#7E5B0E" />
+    </linearGradient>
+
+    <!-- Inner Coin Face Brushed Gold -->
+    <linearGradient id="coinFace" x1="22%" y1="16%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#F4DE8E" />
+      <stop offset="42%" stop-color="#D4AF37" />
+      <stop offset="82%" stop-color="#B38720" />
+      <stop offset="100%" stop-color="#966E14" />
+    </linearGradient>
+
+    <!-- Recessed Ring Bevel (Inverted for Carved Groove) -->
+    <linearGradient id="innerGroove" x1="20%" y1="15%" x2="82%" y2="85%">
+      <stop offset="0%" stop-color="#6F500C" />
+      <stop offset="50%" stop-color="#9C7419" />
+      <stop offset="100%" stop-color="#F7E5A2" />
+    </linearGradient>
+
+    <!-- Carved M Interior Fill -->
+    <linearGradient id="carvedFill" x1="25%" y1="20%" x2="75%" y2="85%">
+      <stop offset="0%" stop-color="#5B4008" />
+      <stop offset="55%" stop-color="#7B5910" />
+      <stop offset="100%" stop-color="#966F18" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow Under Coin -->
+    <filter id="coinShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#020B08" flood-opacity="0.6" />
+    </filter>
+
+    <!-- Clip for Carved M Inner Shadow -->
+    <clipPath id="mClip">
+      <path d="M168 334V178H204L256 254L308 178H344V334H310V233L267 295H245L202 233V334H168Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Deep Forest-Green Emblem Background -->
+  <rect width="512" height="512" rx="112" fill="url(#forestBg)" />
+  <rect x="14" y="14" width="484" height="484" rx="99" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="2" />
+
+  <!-- Gold Coin Emblem -->
+  <g filter="url(#coinShadow)">
+    <!-- Outer Rim -->
+    <circle cx="256" cy="256" r="180" fill="url(#coinRim)" />
+    <!-- Subtle Rim Inner Edge Shadow -->
+    <circle cx="256" cy="256" r="164" fill="url(#coinFace)" stroke="#8B6612" stroke-width="1.5" />
+    <!-- Clean Carved Inner Ring -->
+    <circle cx="256" cy="256" r="144" stroke="url(#innerGroove)" stroke-width="3.5" />
+  </g>
+
+  <!-- Bottom-Right Catchlight Bevel Behind Carved M -->
+  <path
+    d="M168 334V178H204L256 254L308 178H344V334H310V233L267 295H245L202 233V334H168Z"
+    transform="translate(2.2, 2.5)"
+    fill="#FAE9A9"
+    fill-opacity="0.72"
+  />
+
+  <!-- Carved Minimalist "M" -->
+  <g clip-path="url(#mClip)">
+    <rect x="160" y="170" width="192" height="172" fill="url(#carvedFill)" />
+    <!-- Top-Left Recessed Shadow Inside Carving -->
+    <path
+      d="M168 334V178H204L256 254L308 178H344V334H310V233L267 295H245L202 233V334H168Z"
+      transform="translate(3.5, 4.5)"
+      fill="none"
+      stroke="#2E1F03"
+      stroke-opacity="0.65"
+      stroke-width="7"
+    />
+  </g>
+
+  <!-- Crisp Carved Rim Outline -->
+  <path
+    d="M168 334V178H204L256 254L308 178H344V334H310V233L267 295H245L202 233V334H168Z"
+    stroke="#513907"
+    stroke-opacity="0.7"
+    stroke-width="1.5"
+  />
+</svg>
