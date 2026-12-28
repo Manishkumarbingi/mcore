@@ -4,24 +4,19 @@ export interface TimeGreetingSnapshot {
 }
 
 export function getTimeGreetingSnapshot(now: Date = new Date()): TimeGreetingSnapshot {
-  const istParts = new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    hour12: false,
-  }).formatToParts(now)
+  const hour = now.getHours()
 
-  const hourPart = istParts.find((p) => p.type === 'hour')?.value ?? '12'
-  const hour = Number.parseInt(hourPart, 10) % 24
-
-  let greeting = 'Good Afternoon'
-  if (hour >= 5 && hour < 12) {
+  // 12:00 AM (0) – 11:59 AM (11): Good Morning
+  // 12:00 PM (12) – 4:59 PM (16): Good Afternoon
+  // 5:00 PM (17) – 11:59 PM (23): Good Evening
+  let greeting = 'Good Evening'
+  if (hour >= 0 && hour < 12) {
     greeting = 'Good Morning'
-  } else if (hour >= 17 || hour < 5) {
-    greeting = 'Good Evening'
+  } else if (hour >= 12 && hour < 17) {
+    greeting = 'Good Afternoon'
   }
 
   const formattedDate = new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
     weekday: 'short',
     day: 'numeric',
     month: 'short',

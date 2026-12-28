@@ -6,6 +6,14 @@ const base = process.env.BASE_PATH || '/'
 
 export default defineConfig({
   base,
+  server: {
+    proxy: {
+      '/manish-ipo-pulse': {
+        target: 'https://manishkumarbingi.github.io',
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
