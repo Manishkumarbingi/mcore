@@ -4,7 +4,7 @@ import { InAppViewer } from './components/InAppViewer'
 import { MCoreLogo } from './components/MCoreLogo'
 import { SplashScreen } from './components/SplashScreen'
 import { HOME_MODULES, type HomeAppModule } from './data/homeModules'
-import { initializeMCore, isInstalledStandaloneApp } from './utils/bootstrap'
+import { initializeMCore, shouldSkipHtmlSplash } from './utils/bootstrap'
 import { getTimeGreetingSnapshot } from './utils/indianTime'
 
 function getModuleFromHash(): HomeAppModule | null {
@@ -19,19 +19,20 @@ const TOTAL_ROW_SLOTS = 3
 const SPLASH_EXIT_TRANSITION_MS = 380
 
 function App() {
-  // Installed mobile PWAs already show the native OS splash screen—avoid showing a second splash
+  // Skip custom HTML splash on mobile/PWA where Android OS already shows the native gold-coin splash
   const [splashState, setSplashState] = useState<'visible' | 'exiting' | 'hidden'>(() =>
-    isInstalledStandaloneApp() ? 'hidden' : 'visible',
+    shouldSkipHtmlSplash() ? 'hidden' : 'visible',
   )
   const [activeModule, setActiveModule] = useState<HomeAppModule | null>(() => getModuleFromHash())
   const [timeSnap, setTimeSnap] = useState(() => getTimeGreetingSnapshot())
 
-  // Run startup initialization (displays splash only in regular desktop/mobile browser)
+  // Run startup initialization (displays HTML splash only on desktop/dev browser)
   useEffect(() => {
     let cancelled = false
     let hideTimerId: number | undefined
+    const skipSplash = shouldSkipHtmlSplash()
 
-    initializeMCore().finally(() => {
+    initializeMCore(skipSplash).finally(() => {
       if (cancelled) return
       setSplashState((prev) => {
         if (prev === 'hidden') return 'hidden'
@@ -44,8 +45,18 @@ function App() {
       })
     })
 
+    // Also hide immediately if Chromium's standalone display-mode flag binds asynchronously after cold-boot
+    const standaloneMedia = window.matchMedia('(display-mode: standalone)')
+    const onStandaloneChange = (ev: MediaQueryListEvent) => {
+      if (ev.matches) {
+        setSplashState('hidden')
+      }
+    }
+    standaloneMedia.addEventListener('change', onStandaloneChange)
+
     return () => {
       cancelled = true
+      standaloneMedia.removeEventListener('change', onStandaloneChange)
       if (hideTimerId !== undefined) {
         window.clearTimeout(hideTimerId)
       }
@@ -265,7 +276,7 @@ function App() {
               <div className="dock-meta">
                 <span className="dock-seal">MCore</span>
                 <span aria-hidden="true">·</span>
-                <span>v0.4</span>
+                <span>v0.5</span>
               </div>
             </nav>
           </div>

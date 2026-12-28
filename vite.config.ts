@@ -31,7 +31,7 @@ export default defineConfig({
         background_color: '#082017',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: base,
+        start_url: `${base}?source=pwa`,
         scope: base,
         icons: [
           {

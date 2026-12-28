@@ -1,23 +1,44 @@
 /**
  * Startup data & file preloader for MCore.
- * On installed mobile PWAs (`display-mode: standalone`), Android/iOS already shows
- * the native OS launch icon screen—so we skip any artificial delay and only wait
- * for real async data preloads (`preloadAppResources()`).
+ *
+ * Why mobile skips the custom HTML splash screen:
+ * Android 12+ (and iOS standalone) ALWAYS displays a native OS cold-start splash screen
+ * with the MCore gold coin emblem before WebView JS even starts. In addition, on cold-boot
+ * after clearing RAM on Android, `matchMedia('(display-mode: standalone)')` can briefly read
+ * `false` on frame 0 before `WebappActivity` binds. Detecting mobile/standalone synchronously
+ * guarantees we land straight on the Home Screen right after the OS splash—never two splashes.
  */
 
-export const BROWSER_SPLASH_DURATION_MS = 1200
+export const DESKTOP_SPLASH_DURATION_MS = 1150
 
-export function isInstalledStandaloneApp(): boolean {
+export function shouldSkipHtmlSplash(): boolean {
   if (typeof window === 'undefined') return false
+
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('source') === 'pwa') {
+    return true
+  }
+
   const nav = window.navigator as Navigator & { standalone?: boolean }
-  return (
+  if (
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
-    nav.standalone === true
-  )
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    nav.standalone === true ||
+    document.referrer.startsWith('android-app://')
+  ) {
+    return true
+  }
+
+  // In production on Android/iOS phones, avoid showing a second splash after the OS launch screen
+  if (!import.meta.env.DEV && /Android|iPhone|iPad|iPod/i.test(window.navigator.userAgent)) {
+    return true
+  }
+
+  return false
 }
 
-async function preloadAppResources(): Promise<void> {
+export async function preloadAppResources(): Promise<void> {
   // Future file/data loaders plug in here (e.g. bills, alerts, finance data, cached settings)
   await Promise.resolve()
 }
@@ -29,7 +50,7 @@ function delay(ms: number): Promise<void> {
   })
 }
 
-export async function initializeMCore(): Promise<void> {
-  const minSplashMs = isInstalledStandaloneApp() ? 0 : BROWSER_SPLASH_DURATION_MS
+export async function initializeMCore(skipSplashDelay: boolean): Promise<void> {
+  const minSplashMs = skipSplashDelay ? 0 : DESKTOP_SPLASH_DURATION_MS
   await Promise.all([preloadAppResources(), delay(minSplashMs)])
 }
