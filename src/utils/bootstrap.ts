@@ -4,6 +4,7 @@ import {
   checkBrowserPost11AmNotifications,
   hydratePersistentBillsStorage,
 } from './billStorage'
+import { hydratePersistentExpenseNotes } from './expenseNotesStorage'
 
 export const DESKTOP_SPLASH_DURATION_MS = 1150
 
@@ -48,7 +49,10 @@ export async function preloadAppResources(): Promise<void> {
     }
   }
 
-  await hydratePersistentBillsStorage()
+  await Promise.all([
+    hydratePersistentBillsStorage(),
+    hydratePersistentExpenseNotes(),
+  ])
   void checkBrowserPost11AmNotifications()
 }
 

@@ -358,7 +358,7 @@ export function BillsApp({ focusBillId, onClearFocusBill, onBackHome }: BillsApp
   }
 
   return (
-    <div className="bills-app" role="region" aria-label="Bills and Reminder Schedule">
+    <div className="bills-app" role="region" aria-label="Bill Alerts">
       {/* Top Bar */}
       <header className="bills-toolbar">
         <button
@@ -381,7 +381,7 @@ export function BillsApp({ focusBillId, onClearFocusBill, onBackHome }: BillsApp
 
         <div className="inapp-title-pill">
           <BillsLogo size={20} className="inapp-title-icon" />
-          <span className="inapp-title-text">Bills</span>
+          <span className="inapp-title-text">Bill Alerts</span>
         </div>
 
         <button

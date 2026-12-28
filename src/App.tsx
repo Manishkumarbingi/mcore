@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import './App.css'
 import { BillsApp } from './components/BillsApp'
+import { ExpensesApp } from './components/ExpensesApp'
 import { InAppViewer } from './components/InAppViewer'
 import { MCoreLogo } from './components/MCoreLogo'
 import { SplashScreen } from './components/SplashScreen'
@@ -15,27 +16,40 @@ import {
 } from './utils/appUpdater'
 import { getUrgentBillsCount } from './utils/billStorage'
 import { initializeMCore, shouldSkipHtmlSplash } from './utils/bootstrap'
+import {
+  EXPENSE_NOTE_DEFINITIONS,
+  type ExpenseNoteId,
+} from './utils/expenseNotesStorage'
 import { getTimeGreetingSnapshot } from './utils/indianTime'
 import { registerNativeNotificationClickListener } from './utils/nativeNotifications'
 
 interface ParsedAppRoute {
   module: HomeAppModule | null
   focusBillId: string | null
+  expenseNoteId: ExpenseNoteId | null
 }
 
 function parseRouteFromHash(): ParsedAppRoute {
-  if (typeof window === 'undefined') return { module: null, focusBillId: null }
+  if (typeof window === 'undefined') {
+    return { module: null, focusBillId: null, expenseNoteId: null }
+  }
   const rawHash = window.location.hash.replace(/^#/, '')
   const [pathPart, queryPart = ''] = rawHash.split('?')
   const match = pathPart.match(/^\/app\/([a-z0-9-]+)\/?$/i)
-  if (!match) return { module: null, focusBillId: null }
+  if (!match) {
+    return { module: null, focusBillId: null, expenseNoteId: null }
+  }
 
   const found = HOME_MODULES.find((m) => m.id === match[1] && m.mode !== 'external')
   const params = new URLSearchParams(queryPart)
   const focusBillId = params.get('focusBill')
+  const rawNote = params.get('note')
+  const validNote = EXPENSE_NOTE_DEFINITIONS.find((d) => d.id === rawNote)?.id ?? null
+
   return {
     module: found ?? null,
     focusBillId: focusBillId || null,
+    expenseNoteId: validNote,
   }
 }
 
@@ -129,7 +143,7 @@ function App() {
       ? `#/app/bills?focusBill=${encodeURIComponent(billId)}`
       : '#/app/bills'
     window.history.pushState(null, '', nextHash)
-    setRoute({ module: billsMod, focusBillId: billId || null })
+    setRoute({ module: billsMod, focusBillId: billId || null, expenseNoteId: null })
   }, [])
 
   // Sync URL hash, Service Worker notification clicks (web), Native Android notification clicks, and Android Back button
@@ -152,13 +166,21 @@ function App() {
     let removeBackListener: (() => void) | undefined
     if (Capacitor.isNativePlatform()) {
       const subPromise = CapacitorApp.addListener('backButton', () => {
+        // Step 1: If inside a specific Expense Note editor, step back to the 6 Notes list first!
+        if (/^#\/app\/expenses\?note=/i.test(window.location.hash)) {
+          window.history.replaceState(null, '', '#/app/expenses')
+          setRoute(parseRouteFromHash())
+          return
+        }
+
+        // Step 2: If inside any module, return to MCore Home Screen
         if (window.location.hash.startsWith('#/app/')) {
           window.history.replaceState(
             null,
             '',
             `${window.location.pathname}${window.location.search}`,
           )
-          setRoute({ module: null, focusBillId: null })
+          setRoute({ module: null, focusBillId: null, expenseNoteId: null })
         } else {
           void CapacitorApp.minimizeApp()
         }
@@ -201,7 +223,22 @@ function App() {
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash)
     }
-    setRoute({ module: mod, focusBillId: null })
+    setRoute({ module: mod, focusBillId: null, expenseNoteId: null })
+  }, [])
+
+  const handleSelectExpenseNote = useCallback((noteId: ExpenseNoteId | null) => {
+    const expensesMod = HOME_MODULES.find((m) => m.id === 'expenses') ?? null
+    if (noteId) {
+      const targetHash = `#/app/expenses?note=${encodeURIComponent(noteId)}`
+      window.history.pushState(null, '', targetHash)
+    } else {
+      window.history.replaceState(null, '', '#/app/expenses')
+    }
+    setRoute({
+      module: expensesMod,
+      focusBillId: null,
+      expenseNoteId: noteId,
+    })
   }, [])
 
   const clearFocusBill = useCallback(() => {
@@ -212,7 +249,7 @@ function App() {
   }, [])
 
   const closeModule = useCallback(() => {
-    setRoute({ module: null, focusBillId: null })
+    setRoute({ module: null, focusBillId: null, expenseNoteId: null })
     setUrgentBillsCount(getUrgentBillsCount())
     if (window.location.hash.startsWith('#/app/')) {
       window.history.replaceState(
@@ -246,6 +283,12 @@ function App() {
           <BillsApp
             focusBillId={route.focusBillId}
             onClearFocusBill={clearFocusBill}
+            onBackHome={closeModule}
+          />
+        ) : activeModule?.id === 'expenses' ? (
+          <ExpensesApp
+            activeNoteId={route.expenseNoteId}
+            onSelectNote={handleSelectExpenseNote}
             onBackHome={closeModule}
           />
         ) : activeModule ? (

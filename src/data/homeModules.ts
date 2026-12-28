@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { BillsLogo } from '../components/BillsLogo'
+import { ExpensesLogo } from '../components/ExpensesLogo'
 import { GmpTrackerLogo } from '../components/GmpTrackerLogo'
 
 export interface HomeAppModule {
@@ -22,8 +23,14 @@ export const HOME_MODULES: HomeAppModule[] = [
   },
   {
     id: 'bills',
-    title: 'Bills',
+    title: 'Bill Alerts',
     mode: 'native',
     Logo: BillsLogo,
+  },
+  {
+    id: 'expenses',
+    title: 'Expenses',
+    mode: 'native',
+    Logo: ExpensesLogo,
   },
 ]
