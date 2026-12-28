@@ -17,9 +17,10 @@ export function InAppViewer({ module, onBackHome }: InAppViewerProps) {
     setCacheBust(Date.now())
   }
 
+  const baseUrl = module.url ?? ''
   const iframeSrc = cacheBust
-    ? `${module.url}${module.url.includes('?') ? '&' : '?'}_t=${cacheBust}`
-    : module.url
+    ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}_t=${cacheBust}`
+    : baseUrl
 
   return (
     <div className="inapp-viewer" role="region" aria-label={module.title}>

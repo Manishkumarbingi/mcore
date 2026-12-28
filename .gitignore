@@ -9,6 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
+*.keystore
+*.p12
+*.jks
 dist-ssr
 *.local
 

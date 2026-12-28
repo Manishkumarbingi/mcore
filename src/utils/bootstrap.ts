@@ -1,18 +1,19 @@
-/**
- * Startup data & file preloader for MCore.
- *
- * Why mobile skips the custom HTML splash screen:
- * Android 12+ (and iOS standalone) ALWAYS displays a native OS cold-start splash screen
- * with the MCore gold coin emblem before WebView JS even starts. In addition, on cold-boot
- * after clearing RAM on Android, `matchMedia('(display-mode: standalone)')` can briefly read
- * `false` on frame 0 before `WebappActivity` binds. Detecting mobile/standalone synchronously
- * guarantees we land straight on the Home Screen right after the OS splash—never two splashes.
- */
+import { Capacitor } from '@capacitor/core'
+import { StatusBar, Style } from '@capacitor/status-bar'
+import {
+  checkBrowserPost11AmNotifications,
+  hydratePersistentBillsStorage,
+} from './billStorage'
 
 export const DESKTOP_SPLASH_DURATION_MS = 1150
 
 export function shouldSkipHtmlSplash(): boolean {
   if (typeof window === 'undefined') return false
+
+  // Native Android APK already shows the OS SplashScreen with our gold coin emblem
+  if (Capacitor.isNativePlatform()) {
+    return true
+  }
 
   const params = new URLSearchParams(window.location.search)
   if (params.get('source') === 'pwa') {
@@ -30,7 +31,6 @@ export function shouldSkipHtmlSplash(): boolean {
     return true
   }
 
-  // In production on Android/iOS phones, avoid showing a second splash after the OS launch screen
   if (!import.meta.env.DEV && /Android|iPhone|iPad|iPod/i.test(window.navigator.userAgent)) {
     return true
   }
@@ -39,8 +39,17 @@ export function shouldSkipHtmlSplash(): boolean {
 }
 
 export async function preloadAppResources(): Promise<void> {
-  // Future file/data loaders plug in here (e.g. bills, alerts, finance data, cached settings)
-  await Promise.resolve()
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await StatusBar.setBackgroundColor({ color: '#082017' })
+      await StatusBar.setStyle({ style: Style.Dark })
+    } catch {
+      // Ignore status bar calls if unsupported
+    }
+  }
+
+  await hydratePersistentBillsStorage()
+  void checkBrowserPost11AmNotifications()
 }
 
 function delay(ms: number): Promise<void> {

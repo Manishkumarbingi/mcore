@@ -1,32 +1,63 @@
+import { App as CapacitorApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import './App.css'
+import { BillsApp } from './components/BillsApp'
 import { InAppViewer } from './components/InAppViewer'
 import { MCoreLogo } from './components/MCoreLogo'
 import { SplashScreen } from './components/SplashScreen'
 import { HOME_MODULES, type HomeAppModule } from './data/homeModules'
+import {
+  checkRemoteApkStatus,
+  getCurrentVersionLabel,
+  triggerApkInstallDownload,
+  type RemoteVersionManifest,
+} from './utils/appUpdater'
+import { getUrgentBillsCount } from './utils/billStorage'
 import { initializeMCore, shouldSkipHtmlSplash } from './utils/bootstrap'
 import { getTimeGreetingSnapshot } from './utils/indianTime'
+import { registerNativeNotificationClickListener } from './utils/nativeNotifications'
 
-function getModuleFromHash(): HomeAppModule | null {
-  if (typeof window === 'undefined') return null
-  const match = window.location.hash.match(/^#\/app\/([a-z0-9-]+)\/?$/i)
-  if (!match) return null
-  const found = HOME_MODULES.find((m) => m.id === match[1] && m.mode === 'in-app')
-  return found ?? null
+interface ParsedAppRoute {
+  module: HomeAppModule | null
+  focusBillId: string | null
+}
+
+function parseRouteFromHash(): ParsedAppRoute {
+  if (typeof window === 'undefined') return { module: null, focusBillId: null }
+  const rawHash = window.location.hash.replace(/^#/, '')
+  const [pathPart, queryPart = ''] = rawHash.split('?')
+  const match = pathPart.match(/^\/app\/([a-z0-9-]+)\/?$/i)
+  if (!match) return { module: null, focusBillId: null }
+
+  const found = HOME_MODULES.find((m) => m.id === match[1] && m.mode !== 'external')
+  const params = new URLSearchParams(queryPart)
+  const focusBillId = params.get('focusBill')
+  return {
+    module: found ?? null,
+    focusBillId: focusBillId || null,
+  }
 }
 
 const TOTAL_ROW_SLOTS = 3
 const SPLASH_EXIT_TRANSITION_MS = 380
 
 function App() {
-  // Skip custom HTML splash on mobile/PWA where Android OS already shows the native gold-coin splash
   const [splashState, setSplashState] = useState<'visible' | 'exiting' | 'hidden'>(() =>
     shouldSkipHtmlSplash() ? 'hidden' : 'visible',
   )
-  const [activeModule, setActiveModule] = useState<HomeAppModule | null>(() => getModuleFromHash())
+  const [route, setRoute] = useState<ParsedAppRoute>(() => parseRouteFromHash())
   const [timeSnap, setTimeSnap] = useState(() => getTimeGreetingSnapshot())
+  const [urgentBillsCount, setUrgentBillsCount] = useState<number>(() => getUrgentBillsCount())
+  const [apkUpdate, setApkUpdate] = useState<{
+    updateAvailable: boolean
+    canDownloadApkOnWeb: boolean
+    remote: RemoteVersionManifest | null
+  }>({ updateAvailable: false, canDownloadApkOnWeb: false, remote: null })
 
-  // Run startup initialization (displays HTML splash only on desktop/dev browser)
+  const versionLabel = getCurrentVersionLabel()
+
+  // Startup initialization + check for newer APK release on GitHub Pages
   useEffect(() => {
     let cancelled = false
     let hideTimerId: number | undefined
@@ -34,6 +65,7 @@ function App() {
 
     initializeMCore(skipSplash).finally(() => {
       if (cancelled) return
+      setUrgentBillsCount(getUrgentBillsCount())
       setSplashState((prev) => {
         if (prev === 'hidden') return 'hidden'
         hideTimerId = window.setTimeout(() => {
@@ -45,7 +77,10 @@ function App() {
       })
     })
 
-    // Also hide immediately if Chromium's standalone display-mode flag binds asynchronously after cold-boot
+    void checkRemoteApkStatus().then((status) => {
+      if (!cancelled) setApkUpdate(status)
+    })
+
     const standaloneMedia = window.matchMedia('(display-mode: standalone)')
     const onStandaloneChange = (ev: MediaQueryListEvent) => {
       if (ev.matches) {
@@ -63,41 +98,88 @@ function App() {
     }
   }, [])
 
-  // Keep greeting & date fresh whenever app resumes or clock advances
+  // Keep greeting, date, due badge, and remote update check fresh on resume
   useEffect(() => {
-    const refreshGreeting = () => {
+    const refreshMeta = () => {
       setTimeSnap(getTimeGreetingSnapshot())
+      setUrgentBillsCount(getUrgentBillsCount())
     }
-    const intervalId = window.setInterval(refreshGreeting, 30_000)
+    const intervalId = window.setInterval(refreshMeta, 30_000)
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        refreshGreeting()
+        refreshMeta()
+        void checkRemoteApkStatus().then(setApkUpdate)
       }
     }
 
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('focus', refreshGreeting)
+    window.addEventListener('focus', refreshMeta)
+    window.addEventListener('mcore-bills-changed', refreshMeta)
     return () => {
       window.clearInterval(intervalId)
       document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('focus', refreshGreeting)
+      window.removeEventListener('focus', refreshMeta)
+      window.removeEventListener('mcore-bills-changed', refreshMeta)
     }
   }, [])
 
-  // Sync hardware Back button / hash changes with active in-app module
+  const focusBillInApp = useCallback((billId: string) => {
+    const billsMod = HOME_MODULES.find((m) => m.id === 'bills') ?? null
+    const nextHash = billId
+      ? `#/app/bills?focusBill=${encodeURIComponent(billId)}`
+      : '#/app/bills'
+    window.history.pushState(null, '', nextHash)
+    setRoute({ module: billsMod, focusBillId: billId || null })
+  }, [])
+
+  // Sync URL hash, Service Worker notification clicks (web), Native Android notification clicks, and Android Back button
   useEffect(() => {
     const syncFromLocation = () => {
-      setActiveModule(getModuleFromHash())
+      setRoute(parseRouteFromHash())
     }
+
+    const onServiceWorkerMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; billId?: string } | undefined
+      if (data?.type === 'MCORE_FOCUS_BILL') {
+        focusBillInApp(data.billId ?? '')
+      }
+    }
+
+    const removeNativeNotifListener = registerNativeNotificationClickListener((billId) => {
+      focusBillInApp(billId)
+    })
+
+    let removeBackListener: (() => void) | undefined
+    if (Capacitor.isNativePlatform()) {
+      const subPromise = CapacitorApp.addListener('backButton', () => {
+        if (window.location.hash.startsWith('#/app/')) {
+          window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}`,
+          )
+          setRoute({ module: null, focusBillId: null })
+        } else {
+          void CapacitorApp.minimizeApp()
+        }
+      })
+      removeBackListener = () => {
+        void subPromise.then((h) => h.remove())
+      }
+    }
+
     window.addEventListener('hashchange', syncFromLocation)
     window.addEventListener('popstate', syncFromLocation)
+    navigator.serviceWorker?.addEventListener('message', onServiceWorkerMessage)
     return () => {
       window.removeEventListener('hashchange', syncFromLocation)
       window.removeEventListener('popstate', syncFromLocation)
+      navigator.serviceWorker?.removeEventListener('message', onServiceWorkerMessage)
+      removeNativeNotifListener()
+      removeBackListener?.()
     }
-  }, [])
+  }, [focusBillInApp])
 
-  // Native app feel: block touch long-press popup in production mobile while keeping right-click Inspect on laptop/dev
   const handleContextMenu = useCallback((e: MouseEvent<HTMLDivElement>) => {
     const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
     if (import.meta.env.DEV || !isTouchDevice) {
@@ -111,7 +193,7 @@ function App() {
   }, [])
 
   const openModule = useCallback((mod: HomeAppModule) => {
-    if (mod.mode === 'external') {
+    if (mod.mode === 'external' && mod.url) {
       window.open(mod.url, '_blank', 'noopener,noreferrer')
       return
     }
@@ -119,11 +201,19 @@ function App() {
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash)
     }
-    setActiveModule(mod)
+    setRoute({ module: mod, focusBillId: null })
+  }, [])
+
+  const clearFocusBill = useCallback(() => {
+    setRoute((prev) => ({ ...prev, focusBillId: null }))
+    if (window.location.hash.includes('focusBill=')) {
+      window.history.replaceState(null, '', '#/app/bills')
+    }
   }, [])
 
   const closeModule = useCallback(() => {
-    setActiveModule(null)
+    setRoute({ module: null, focusBillId: null })
+    setUrgentBillsCount(getUrgentBillsCount())
     if (window.location.hash.startsWith('#/app/')) {
       window.history.replaceState(
         null,
@@ -136,17 +226,29 @@ function App() {
   const placeholderCount =
     Math.max(0, TOTAL_ROW_SLOTS - (HOME_MODULES.length % TOTAL_ROW_SLOTS)) % TOTAL_ROW_SLOTS
 
-  const deviceClassName = activeModule ? 'mcore-device viewer-open' : 'mcore-device'
+  const activeModule = route.module
+  const deviceClassName =
+    activeModule?.mode === 'in-app'
+      ? 'mcore-device viewer-open'
+      : activeModule?.mode === 'native'
+        ? 'mcore-device native-open'
+        : 'mcore-device'
 
   return (
     <div className="mcore-stage" onContextMenu={handleContextMenu}>
       <div className={deviceClassName}>
-        {/* Opening Splash Screen (browser preview; skipped on installed mobile OS launch) */}
+        {/* Opening Splash Screen (desktop browser preview only) */}
         {splashState !== 'hidden' && (
           <SplashScreen exiting={splashState === 'exiting'} />
         )}
 
-        {activeModule ? (
+        {activeModule?.id === 'bills' ? (
+          <BillsApp
+            focusBillId={route.focusBillId}
+            onClearFocusBill={clearFocusBill}
+            onBackHome={closeModule}
+          />
+        ) : activeModule ? (
           <InAppViewer module={activeModule} onBackHome={closeModule} />
         ) : (
           /* Home Screen */
@@ -171,9 +273,47 @@ function App() {
 
             {/* 2. Scrollable Middle Content */}
             <main className="mcore-content">
+              {/* In-App APK Update Banner (shows automatically when a newer GitHub release is live!) */}
+              {apkUpdate.updateAvailable && apkUpdate.remote && (
+                <button
+                  type="button"
+                  className="apk-update-banner"
+                  onClick={() => triggerApkInstallDownload(apkUpdate.remote!.apkUrl)}
+                >
+                  <div className="apk-update-copy">
+                    <span className="apk-update-title">
+                      Update Available · v{apkUpdate.remote.versionName}
+                    </span>
+                    <span className="apk-update-sub">
+                      Tap to install in-place — all your bills &amp; data stay intact
+                    </span>
+                  </div>
+                  <span className="apk-update-cta">Update</span>
+                </button>
+              )}
+
+              {/* First-time Android Web Visitor Download Prompt */}
+              {apkUpdate.canDownloadApkOnWeb && apkUpdate.remote && (
+                <button
+                  type="button"
+                  className="apk-update-banner"
+                  onClick={() => triggerApkInstallDownload(apkUpdate.remote!.apkUrl)}
+                >
+                  <div className="apk-update-copy">
+                    <span className="apk-update-title">
+                      Install MCore Native App (.apk)
+                    </span>
+                    <span className="apk-update-sub">
+                      Enables 11:00 AM offline alarms &amp; persistent storage (v
+                      {apkUpdate.remote.versionName})
+                    </span>
+                  </div>
+                  <span className="apk-update-cta">Download</span>
+                </button>
+              )}
+
               {/* Personal Hub Overview Banner */}
               <section className="heritage-banner" aria-label="Welcome overview">
-                {/* Subtle Geometric Lotus Watermark */}
                 <svg
                   className="heritage-mandala"
                   viewBox="0 0 120 120"
@@ -226,6 +366,7 @@ function App() {
                   <div className="app-launcher-grid">
                     {HOME_MODULES.map((mod) => {
                       const IconComponent = mod.Logo
+                      const badgeCount = mod.id === 'bills' ? urgentBillsCount : 0
 
                       return (
                         <button
@@ -238,6 +379,14 @@ function App() {
                             <div className="app-icon-inner">
                               <IconComponent size={60} />
                             </div>
+                            {badgeCount > 0 && (
+                              <span
+                                className="app-notif-badge"
+                                aria-label={`${badgeCount} due bills`}
+                              >
+                                {badgeCount}
+                              </span>
+                            )}
                           </div>
                           <span className="app-tile-title">{mod.title}</span>
                         </button>
@@ -258,7 +407,7 @@ function App() {
               </section>
             </main>
 
-            {/* 4. Pinned Bottom Navigation Dock (always visible without scrolling) */}
+            {/* 4. Pinned Bottom Navigation Dock */}
             <nav className="mcore-dock" aria-label="Primary navigation">
               <div className="dock-home-pill" aria-current="page">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -276,7 +425,7 @@ function App() {
               <div className="dock-meta">
                 <span className="dock-seal">MCore</span>
                 <span aria-hidden="true">·</span>
-                <span>v0.5</span>
+                <span>v{versionLabel}</span>
               </div>
             </nav>
           </div>

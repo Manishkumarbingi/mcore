@@ -1,0 +1,12 @@
+{
+  "appId": "com.manish.mcore",
+  "appName": "MCore",
+  "webDir": "dist",
+  "backgroundColor": "#082017",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_mcore",
+      "iconColor": "#D4AF37"
+    }
+  }
+}

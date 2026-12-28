@@ -1,4 +1,4 @@
-name: Deploy MCore to GitHub Pages
+name: Build MCore APK & Deploy to GitHub Pages
 
 on:
   push:
@@ -30,18 +30,83 @@ jobs:
           node-version: 22
           cache: 'npm'
 
+      - name: Setup Java 21 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production PWA bundle
+      - name: Build web bundle for Native Android APK
+        env:
+          BASE_PATH: /
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+          VITE_APP_VERSION: 1.0.${{ github.run_number }}
+        run: npm run build
+
+      - name: Sync Capacitor Android assets
+        run: npx cap sync android
+
+      - name: Prepare persistent release signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.MCORE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MCORE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MCORE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MCORE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing MCORE_KEYSTORE_BASE64 or MCORE_KEYSTORE_PASSWORD repository secrets. Add the 4 signing secrets in GitHub Settings -> Secrets and variables -> Actions so every APK upgrade preserves app data."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/mcore-release.keystore"
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build signed Release MCore.apk
+        working-directory: android
+        env:
+          MCORE_VERSION_CODE: ${{ github.run_number }}
+          MCORE_VERSION_NAME: 1.0.${{ github.run_number }}
+          MCORE_KEYSTORE_PATH: ${{ runner.temp }}/mcore-release.keystore
+          MCORE_KEYSTORE_PASSWORD: ${{ secrets.MCORE_KEYSTORE_PASSWORD }}
+          MCORE_KEY_ALIAS: ${{ secrets.MCORE_KEY_ALIAS }}
+          MCORE_KEY_PASSWORD: ${{ secrets.MCORE_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Build web bundle for GitHub Pages
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+          VITE_APP_VERSION: 1.0.${{ github.run_number }}
         run: npm run build
+
+      - name: Attach signed MCore.apk and version.json to GitHub Pages
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk dist/MCore.apk
+          OWNER_LOWER=$(echo "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
+          APK_URL="https://${OWNER_LOWER}.github.io/${REPO_NAME}/MCore.apk"
+          PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          cat <<EOF > dist/version.json
+          {
+            "versionCode": ${BUILD_NUM},
+            "versionName": "1.0.${BUILD_NUM}",
+            "apkUrl": "${APK_URL}",
+            "publishedAt": "${PUBLISHED_AT}"
+          }
+          EOF
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload dist artifact
         uses: actions/upload-pages-artifact@v3
