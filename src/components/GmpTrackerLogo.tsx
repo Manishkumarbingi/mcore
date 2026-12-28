@@ -21,7 +21,7 @@ export function GmpTrackerLogo({ size = 60, className = '' }: GmpTrackerLogoProp
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="GMP Tracker logo"
+      aria-label="IPO Tracker logo"
     >
       <defs>
         <linearGradient id={`${uid}-emeraldBg`} x1="0%" y1="0%" x2="100%" y2="100%">

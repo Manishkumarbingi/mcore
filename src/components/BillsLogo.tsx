@@ -6,8 +6,8 @@ interface BillsLogoProps {
 }
 
 /**
- * Custom MCore "Bills" squircle icon:
- * Warm sovereign amber-gold gradient with a crisp ivory bill statement & notification bell badge.
+ * MCore "Bills" icon (Option 1 — Emerald Rupee Calendar):
+ * Matches IPO Tracker's exact emerald squircle gradient, sheen, and white + mint stroke language.
  */
 export function BillsLogo({ size = 60, className = '' }: BillsLogoProps) {
   const uid = useId().replace(/:/g, '')
@@ -24,19 +24,19 @@ export function BillsLogo({ size = 60, className = '' }: BillsLogoProps) {
       aria-label="Bills logo"
     >
       <defs>
-        <linearGradient id={`${uid}-amberBg`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#d97706" />
-          <stop offset="55%" stopColor="#b45309" />
-          <stop offset="100%" stopColor="#78350f" />
+        <linearGradient id={`${uid}-emeraldBg`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#10b981" />
+          <stop offset="58%" stopColor="#047857" />
+          <stop offset="100%" stopColor="#064e3b" />
         </linearGradient>
         <linearGradient id={`${uid}-topSheen`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
           <stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      {/* Squircle Base */}
-      <rect width="64" height="64" rx="16" fill={`url(#${uid}-amberBg)`} />
+      {/* Emerald Squircle matching IPO Tracker */}
+      <rect width="64" height="64" rx="16" fill={`url(#${uid}-emeraldBg)`} />
       <rect
         x="0.75"
         y="0.75"
@@ -47,33 +47,32 @@ export function BillsLogo({ size = 60, className = '' }: BillsLogoProps) {
         strokeWidth="1.5"
       />
 
-      {/* Crisp Bill Receipt Silhouette */}
-      <path
-        d="M17 15.5C17 13.8431 18.3431 12.5 20 12.5H37C38.6569 12.5 40 13.8431 40 15.5V48.5L36.2 46L32.4 48.5L28.5 46L24.6 48.5L20.8 46L17 48.5V15.5Z"
-        fill="#FFFBEB"
-        fillOpacity="0.95"
+      {/* Calendar Frame */}
+      <rect
+        x="14"
+        y="17"
+        width="36"
+        height="33"
+        rx="7"
+        stroke="#ffffff"
+        strokeWidth="3.4"
       />
 
-      {/* Receipt Lines & Rupee Bar */}
+      {/* Mint Calendar Pins & Header Divider */}
       <path
-        d="M22.5 21H34.5M22.5 27.5H33M22.5 34H29.5"
-        stroke="#92400E"
-        strokeWidth="2.6"
+        d="M23 12.5V19.5M41 12.5V19.5M14 25.5H50"
+        stroke="#a7f3d0"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
 
-      {/* Notification Bell Badge (Bottom-Right) */}
-      <circle cx="43.5" cy="41.5" r="11" fill="#082017" />
-      <circle cx="43.5" cy="41.5" r="10" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="1.2" />
+      {/* Crisp Centered Indian Rupee (₹) */}
       <path
-        d="M43.5 34.8C40.7 34.8 39 36.7 39 39.4V42.2L37.4 43.8V44.7H49.6V43.8L48 42.2V39.4C48 36.7 46.3 34.8 43.5 34.8Z"
-        fill="#FBBF24"
-      />
-      <path
-        d="M41.8 45.8C42.1 46.8 42.7 47.3 43.5 47.3C44.3 47.3 44.9 46.8 45.2 45.8"
-        stroke="#FDE68A"
-        strokeWidth="1.6"
+        d="M26.5 31.5H36.5M26.5 36H35.5M29.5 31.5C32.2 31.5 34 32.9 34 35.2C34 37.6 32 39.2 28.5 39.2L35 45"
+        stroke="#ffffff"
+        strokeWidth="2.8"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   )

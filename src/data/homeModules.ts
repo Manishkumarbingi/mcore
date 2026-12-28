@@ -13,7 +13,7 @@ export interface HomeAppModule {
 export const HOME_MODULES: HomeAppModule[] = [
   {
     id: 'gmp-tracker',
-    title: 'GMP Tracker',
+    title: 'IPO Tracker',
     url: import.meta.env.DEV
       ? '/manish-ipo-pulse/'
       : 'https://manishkumarbingi.github.io/manish-ipo-pulse/',
