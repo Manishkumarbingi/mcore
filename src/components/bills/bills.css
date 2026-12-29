@@ -1,0 +1,298 @@
+.push-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.push-status-dot.connected {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+}
+
+.bills-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.summary-stat-card {
+  padding: 0.72rem 0.68rem;
+  border-radius: 16px;
+  background: rgba(12, 42, 31, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.summary-stat-card.urgent {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.34), rgba(12, 42, 31, 0.85));
+}
+
+.summary-stat-label {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.summary-stat-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-stat-card.urgent .summary-stat-value {
+  color: #fcd34d;
+}
+
+.bills-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bills-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(9, 31, 22, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.bills-tab {
+  padding: 0.38rem 0.78rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.bills-tab.active {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-200);
+}
+
+.bills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.bill-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.88rem 0.92rem;
+  border-radius: 18px;
+  background: rgba(12, 41, 30, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.18s ease;
+}
+
+.bill-card:active {
+  transform: scale(0.985);
+}
+
+.bill-card.overdue {
+  border-color: rgba(248, 113, 113, 0.48);
+  background: linear-gradient(145deg, rgba(127, 29, 29, 0.26), rgba(12, 41, 30, 0.85));
+}
+
+.bill-card.today {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.28), rgba(12, 41, 30, 0.85));
+}
+
+.bill-card.completed {
+  opacity: 0.62;
+}
+
+.bill-card-left {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.bill-cat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.12rem;
+  flex-shrink: 0;
+}
+
+.bill-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bill-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bill-meta-line {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bill-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
+  flex-shrink: 0;
+}
+
+.bill-amount {
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-200);
+}
+
+.urgency-pill {
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.urgency-pill.overdue {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.urgency-pill.today {
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+.urgency-pill.soon {
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  color: var(--gold-300);
+}
+
+.urgency-pill.completed {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(11, 38, 28, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+}
+
+.history-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.alert-detail-box {
+  padding: 0.95rem;
+  border-radius: 18px;
+  background: rgba(7, 25, 18, 0.68);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.alert-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.alert-detail-key {
+  color: var(--text-muted);
+}
+
+.alert-detail-val {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.segmented-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(6, 22, 16, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.seg-btn {
+  padding: 0.44rem 0.5rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: rgba(212, 175, 55, 0.2);
+  color: var(--gold-200);
+}

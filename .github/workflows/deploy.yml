@@ -44,7 +44,7 @@ jobs:
         env:
           BASE_PATH: /
           VITE_BUILD_NUMBER: ${{ github.run_number }}
-          VITE_APP_VERSION: 1.1.${{ github.run_number }}
+          VITE_APP_VERSION: 2.0.${{ github.run_number }}
         run: npm run build
 
       - name: Sync Capacitor Android assets
@@ -70,7 +70,7 @@ jobs:
         working-directory: android
         env:
           MCORE_VERSION_CODE: ${{ github.run_number }}
-          MCORE_VERSION_NAME: 1.1.${{ github.run_number }}
+          MCORE_VERSION_NAME: 2.0.${{ github.run_number }}
           MCORE_KEYSTORE_PATH: ${{ runner.temp }}/mcore-release.keystore
           MCORE_KEYSTORE_PASSWORD: ${{ secrets.MCORE_KEYSTORE_PASSWORD }}
           MCORE_KEY_ALIAS: ${{ secrets.MCORE_KEY_ALIAS }}
@@ -83,7 +83,7 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_BUILD_NUMBER: ${{ github.run_number }}
-          VITE_APP_VERSION: 1.1.${{ github.run_number }}
+          VITE_APP_VERSION: 2.0.${{ github.run_number }}
         run: npm run build
 
       - name: Attach signed MCore.apk and version.json to GitHub Pages
@@ -99,7 +99,7 @@ jobs:
           cat <<EOF > dist/version.json
           {
             "versionCode": ${BUILD_NUM},
-            "versionName": "1.1.${BUILD_NUM}",
+            "versionName": "2.0.${BUILD_NUM}",
             "apkUrl": "${APK_URL}",
             "publishedAt": "${PUBLISHED_AT}"
           }

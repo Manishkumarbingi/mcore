@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 def mcoreVersionCode = (System.getenv("MCORE_VERSION_CODE") ?: "1").toInteger()
-def mcoreVersionName = System.getenv("MCORE_VERSION_NAME") ?: "1.1.0"
+def mcoreVersionName = System.getenv("MCORE_VERSION_NAME") ?: "2.0.0"
 def keystorePath = System.getenv("MCORE_KEYSTORE_PATH")
 
 android {

@@ -1,0 +1,203 @@
+/* ==========================================================================
+   All Features Directory Page Styles
+   ========================================================================== */
+
+.features-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.features-search-icon {
+  position: absolute;
+  left: 0.88rem;
+  color: var(--gold-400);
+  pointer-events: none;
+}
+
+.features-search-input {
+  width: 100%;
+  padding: 0.72rem 2.4rem 0.72rem 2.45rem;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  background: rgba(9, 31, 22, 0.88);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.16s ease;
+}
+
+.features-search-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.features-search-input:focus {
+  border-color: var(--gold-400);
+}
+
+.features-search-clear {
+  position: absolute;
+  right: 0.65rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.features-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.15rem;
+}
+
+.features-summary-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.features-summary-sub {
+  font-size: 0.7rem;
+  color: var(--gold-300);
+}
+
+.features-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.feature-directory-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.92rem 0.95rem;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: linear-gradient(
+    145deg,
+    rgba(15, 49, 36, 0.78) 0%,
+    rgba(9, 31, 22, 0.86) 100%
+  );
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.feature-directory-card:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  .feature-directory-card:hover {
+    border-color: rgba(212, 175, 55, 0.38);
+  }
+}
+
+.feature-card-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  padding: 2px;
+  background: linear-gradient(
+    145deg,
+    rgba(243, 220, 138, 0.4) 0%,
+    rgba(212, 175, 55, 0.14) 55%,
+    rgba(16, 185, 129, 0.26) 100%
+  );
+  box-shadow: 0 8px 18px rgba(3, 18, 12, 0.55);
+}
+
+.feature-card-icon-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #082017;
+}
+
+.feature-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.feature-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.feature-card-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.feature-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.feature-cat-chip {
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.feature-pin-chip {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: var(--gold-200);
+}
+
+.feature-card-desc {
+  font-size: 0.75rem;
+  line-height: 1.44;
+  color: var(--text-muted);
+}
+
+.feature-card-chevron {
+  align-self: center;
+  flex-shrink: 0;
+  color: var(--gold-400);
+  opacity: 0.78;
+}

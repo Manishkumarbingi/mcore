@@ -1,0 +1,169 @@
+:root {
+  /* Deep Forest-Emerald Surfaces — #082017 matches Android status bar 1:1 */
+  --bg-stage: #030e09;
+  --bg-canvas: #082017;
+  --bg-surface: #0c291e;
+  --bg-surface-elevated: #113829;
+  --bg-glass: rgba(13, 43, 31, 0.76);
+
+  /* 22K Sovereign Gold */
+  --gold-200: #fbf0c4;
+  --gold-300: #f3dc8a;
+  --gold-400: #dfc05a;
+  --gold-500: #d4af37;
+  --gold-600: #b38b22;
+  --gold-border: rgba(212, 175, 55, 0.22);
+  --gold-border-soft: rgba(212, 175, 55, 0.12);
+  --gold-glow: rgba(212, 175, 55, 0.14);
+
+  /* Warm Ivory & Emerald-Sage Neutrals */
+  --text-primary: #f7f2e6;
+  --text-secondary: #dfd5bc;
+  --text-muted: #93aba0;
+  --text-subtle: #648074;
+
+  /* Status Accents */
+  --emerald-live: #34d399;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+}
+
+/* App Shell Stage & Device Container */
+.mcore-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #082017;
+}
+
+.mcore-device {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding:
+    max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem))
+    1.1rem
+    max(0.85rem, calc(env(safe-area-inset-bottom) + 0.65rem));
+  background:
+    radial-gradient(ellipse 85% 36% at 50% 48%, rgba(20, 68, 49, 0.34) 0%, transparent 100%),
+    linear-gradient(180deg, #082017 0%, #082017 14%, #061811 72%, #05140e 100%);
+  overflow: hidden;
+  transition:
+    max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.32s ease;
+}
+
+.mcore-device.viewer-open,
+.mcore-device.native-open {
+  padding: 0;
+  height: 100%;
+}
+
+@media (min-width: 481px) {
+  .mcore-stage {
+    padding: 1.25rem;
+    background:
+      radial-gradient(circle at 50% 8%, rgba(212, 175, 55, 0.07) 0%, transparent 48%),
+      radial-gradient(circle at 50% 50%, #09241a 0%, #030d09 100%);
+  }
+
+  .mcore-device {
+    max-width: 412px;
+    height: min(852px, 100%);
+    max-height: 896px;
+    border-radius: 38px;
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    box-shadow:
+      0 32px 80px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+      0 1px 0 rgba(243, 220, 138, 0.18) inset;
+  }
+
+  .mcore-device.viewer-open {
+    max-width: min(1220px, 100%);
+    height: 100%;
+    max-height: none;
+    border-radius: 24px;
+  }
+
+  .mcore-device.native-open {
+    max-width: 480px;
+    height: min(868px, 100%);
+    max-height: 920px;
+  }
+}
+
+@keyframes fadeInFast {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin360 {
+  to {
+    transform: rotate(360deg);
+  }
+}
