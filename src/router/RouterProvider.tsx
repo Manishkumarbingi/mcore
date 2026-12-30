@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ModuleId } from '../config/modules'
 import { registerNativeNotificationClickListener } from '../services/notifications/notificationService'
+import { goBackNativeMainWebView } from '../services/platform/registrarViewer'
 import { RouterContext, type NavigateOptions } from './RouterContext'
 import {
   parseHashToRoute,
@@ -14,18 +15,26 @@ import {
 interface RouterProviderProps {
   /** Optional hook allowing central modal state to intercept Back before route changes */
   onBackIntercept?: () => boolean
+  /** Optional hook fired whenever the active route changes so open modal sheets reset cleanly */
+  onRouteChange?: () => void
   children: ReactNode
 }
 
-export function RouterProvider({ onBackIntercept, children }: RouterProviderProps) {
+export function RouterProvider({
+  onBackIntercept,
+  onRouteChange,
+  children,
+}: RouterProviderProps) {
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== 'undefined' ? parseHashToRoute(window.location.hash) : { page: 'home' },
   )
 
   const interceptRef = useRef(onBackIntercept)
+  const routeChangeRef = useRef(onRouteChange)
   useEffect(() => {
     interceptRef.current = onBackIntercept
-  }, [onBackIntercept])
+    routeChangeRef.current = onRouteChange
+  }, [onBackIntercept, onRouteChange])
 
   const navigate = useCallback((nextRoute: AppRoute, options?: NavigateOptions) => {
     const targetHash = serializeRouteToHash(nextRoute)
@@ -38,6 +47,7 @@ export function RouterProvider({ onBackIntercept, children }: RouterProviderProp
       window.history.pushState(null, '', targetHash)
     }
 
+    routeChangeRef.current?.()
     setRoute(nextRoute)
   }, [])
 
@@ -64,6 +74,9 @@ export function RouterProvider({ onBackIntercept, children }: RouterProviderProp
         case 'recipes':
           navigate({ page: 'recipes', categoryId: null, recipeId: null })
           break
+        case 'ipo-check':
+          navigate({ page: 'ipo-check', ipoId: null, portal: null, pan: null })
+          break
       }
     },
     [navigate],
@@ -86,6 +99,7 @@ export function RouterProvider({ onBackIntercept, children }: RouterProviderProp
 
   useEffect(() => {
     const syncFromWindow = () => {
+      routeChangeRef.current?.()
       setRoute(parseHashToRoute(window.location.hash))
     }
 
@@ -104,7 +118,25 @@ export function RouterProvider({ onBackIntercept, children }: RouterProviderProp
 
     let removeBackListener: (() => void) | undefined
     if (Capacitor.isNativePlatform()) {
-      const subPromise = CapacitorApp.addListener('backButton', () => {
+      const subPromise = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+        if (interceptRef.current?.()) {
+          return
+        }
+
+        const current = parseHashToRoute(window.location.hash)
+        const isEmbeddedWebViewPage =
+          current.page === 'gmp-tracker' ||
+          (current.page === 'ipo-check' && current.portal !== null)
+
+        if (isEmbeddedWebViewPage && canGoBack) {
+          void goBackNativeMainWebView().then((wentBack) => {
+            if (!wentBack) {
+              stepBack()
+            }
+          })
+          return
+        }
+
         stepBack()
       })
       removeBackListener = () => {

@@ -6,6 +6,7 @@ import {
 } from '../storage/billsStore'
 import { expensesStore } from '../storage/expensesStore'
 import { homeLayoutStore } from '../storage/homeLayoutStore'
+import { ipoCheckStore } from '../storage/ipoCheckStore'
 import { recipesStore } from '../storage/recipesStore'
 
 export const DESKTOP_SPLASH_DURATION_MS = 1150
@@ -50,6 +51,7 @@ export async function preloadAppResources(): Promise<void> {
     expensesStore.hydrate(),
     recipesStore.hydrate(),
     homeLayoutStore.hydrate(),
+    ipoCheckStore.hydrate(),
   ])
   void checkBrowserPost11AmNotifications()
 }

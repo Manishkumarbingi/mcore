@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
 import type { ModuleId } from '../config/modules'
+import type { AppRoute } from '../router/routes'
 import type { BillItem } from '../services/notifications/billSchedule'
 import type { ApkUpdateState } from '../services/platform/appUpdater'
 import type { TimeGreetingSnapshot } from '../services/platform/timeGreeting'
+import type { SavedPanProfile } from '../services/storage/ipoCheckStore'
 import type { RecipeItem } from '../services/storage/recipesStore'
 
 /**
@@ -19,9 +21,12 @@ export type ActiveModalState =
   | { type: 'recipe-form'; defaultCategoryId: string; recipe?: RecipeItem }
   | { type: 'recipe-category-form' }
   | { type: 'recipes-backup' }
+  | { type: 'pan-form'; profile?: SavedPanProfile }
+  | { type: 'ipo-check-backup' }
 
 export interface GlobalToastState {
   id: number
+  page: AppRoute['page']
   text: string
   actionLabel?: string
   onAction?: () => void

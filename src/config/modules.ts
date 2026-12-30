@@ -2,12 +2,13 @@ import type { ComponentType } from 'react'
 import {
   BillAlertsIcon,
   ExpensesIcon,
+  IpoCheckIcon,
   IpoTrackerIcon,
   RecipeBookIcon,
   type IconProps,
 } from '../assets/icons'
 
-export type ModuleId = 'gmp-tracker' | 'bills' | 'expenses' | 'recipes'
+export type ModuleId = 'gmp-tracker' | 'bills' | 'expenses' | 'recipes' | 'ipo-check'
 export type ModuleLayoutMode = 'in-app-webview' | 'native'
 
 export interface HomeAppModule {
@@ -63,6 +64,15 @@ export const HOME_MODULES: readonly HomeAppModule[] = [
     keywords: ['recipe', 'food', 'cooking', 'biryani', 'air fryer', 'curries', 'kitchen'],
     mode: 'native',
     Icon: RecipeBookIcon,
+  },
+  {
+    id: 'ipo-check',
+    title: 'IPO Check',
+    categoryLabel: 'Allotments',
+    description: 'Multi-PAN IPO allotment checker across MUFG Intime, KFintech, Bigshare & SME registrars.',
+    keywords: ['ipo', 'allotment', 'pan', 'check', 'status', 'mufg', 'kfintech', 'bigshare', 'shares'],
+    mode: 'native',
+    Icon: IpoCheckIcon,
   },
 ] as const
 

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   DEFAULT_PINNED_MODULE_IDS,
+  HOME_MODULES,
   type ModuleId,
 } from '../config/modules'
+import { useRouter } from '../router/RouterContext'
 import {
   checkRemoteApkStatus,
   type ApkUpdateState,
@@ -34,6 +36,7 @@ export function AppStateProvider({
   onModalChange,
   children,
 }: AppStateProviderProps) {
+  const { route } = useRouter()
   const [toast, setToast] = useState<GlobalToastState | null>(null)
   const [pinnedModuleIds, setPinnedModuleIds] = useState<ModuleId[]>(
     () => homeLayoutStore.load().pinnedIds,
@@ -61,22 +64,38 @@ export function AppStateProvider({
     (text: string, action?: { label: string; onClick: () => void }) => {
       setToast({
         id: Date.now(),
+        page: route.page,
         text,
         actionLabel: action?.label,
         onAction: action?.onClick,
       })
     },
-    [],
+    [route.page],
   )
 
   const dismissToast = useCallback(() => {
     setToast(null)
   }, [])
 
+  // Auto-dismiss toasts (5.5s with Undo/action, 3.5s plain) and clear immediately on page exit
+  useEffect(() => {
+    if (!toast) return
+    const delayMs = toast.page !== route.page ? 0 : toast.onAction ? 5500 : 3500
+    const timerId = window.setTimeout(() => {
+      setToast((current) => (current?.id === toast.id ? null : current))
+    }, delayMs)
+    return () => {
+      window.clearTimeout(timerId)
+    }
+  }, [toast, route.page])
+
+  const visibleToast = toast && toast.page === route.page ? toast : null
+
   const updatePinnedModules = useCallback((nextIds: ModuleId[]) => {
     const clean = sanitizePinnedIds(nextIds)
     const saved = homeLayoutStore.save({
       pinnedIds: clean,
+      knownIds: HOME_MODULES.map((m) => m.id),
       customized: true,
       updatedAt: new Date().toISOString(),
     })
@@ -86,6 +105,7 @@ export function AppStateProvider({
   const resetPinnedModules = useCallback(() => {
     const saved = homeLayoutStore.save({
       pinnedIds: [...DEFAULT_PINNED_MODULE_IDS],
+      knownIds: HOME_MODULES.map((m) => m.id),
       customized: false,
       updatedAt: new Date().toISOString(),
     })
@@ -137,7 +157,7 @@ export function AppStateProvider({
       activeModal,
       openModal,
       closeModal,
-      toast,
+      toast: visibleToast,
       showToast,
       dismissToast,
       pinnedModuleIds,
@@ -152,7 +172,7 @@ export function AppStateProvider({
       activeModal,
       openModal,
       closeModal,
-      toast,
+      visibleToast,
       showToast,
       dismissToast,
       pinnedModuleIds,

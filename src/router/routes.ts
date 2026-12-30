@@ -1,4 +1,8 @@
 import {
+  REGISTRAR_PORTAL_URLS,
+  type RegistrarCode,
+} from '../services/ipo-check/registrarService'
+import {
   EXPENSE_NOTE_DEFINITIONS,
   type ExpenseNoteId,
 } from '../services/storage/expensesStore'
@@ -7,6 +11,12 @@ export type AppRoute =
   | { page: 'home' }
   | { page: 'all-features' }
   | { page: 'gmp-tracker' }
+  | {
+      page: 'ipo-check'
+      ipoId: string | null
+      portal: RegistrarCode | null
+      pan: string | null
+    }
   | { page: 'bills'; focusBillId: string | null }
   | { page: 'expenses'; noteId: ExpenseNoteId | null }
   | { page: 'recipes'; categoryId: string | null; recipeId: string | null }
@@ -30,6 +40,20 @@ export function parseHashToRoute(rawHash: string): AppRoute {
 
     case 'gmp-tracker':
       return { page: 'gmp-tracker' }
+
+    case 'ipo-check': {
+      const rawPortal = params.get('portal')
+      const validPortal =
+        rawPortal && rawPortal in REGISTRAR_PORTAL_URLS
+          ? (rawPortal as RegistrarCode)
+          : null
+      return {
+        page: 'ipo-check',
+        ipoId: params.get('ipo') || null,
+        portal: validPortal,
+        pan: params.get('pan') || null,
+      }
+    }
 
     case 'bills':
       return {
@@ -68,6 +92,15 @@ export function serializeRouteToHash(route: AppRoute): string {
 
     case 'gmp-tracker':
       return '#/app/gmp-tracker'
+
+    case 'ipo-check': {
+      const params = new URLSearchParams()
+      if (route.ipoId) params.set('ipo', route.ipoId)
+      if (route.portal) params.set('portal', route.portal)
+      if (route.pan) params.set('pan', route.pan)
+      const qs = params.toString()
+      return qs ? `#/app/ipo-check?${qs}` : '#/app/ipo-check'
+    }
 
     case 'bills':
       return route.focusBillId
@@ -113,8 +146,27 @@ export function resolveStepBackRoute(route: AppRoute): AppRoute | null {
       }
       return { page: 'home' }
 
-    case 'all-features':
+    case 'ipo-check':
+      if (route.portal) {
+        return {
+          page: 'ipo-check',
+          ipoId: route.ipoId,
+          portal: null,
+          pan: null,
+        }
+      }
+      if (route.ipoId) {
+        return { page: 'ipo-check', ipoId: null, portal: null, pan: null }
+      }
+      return { page: 'home' }
+
     case 'bills':
+      if (route.focusBillId) {
+        return { page: 'bills', focusBillId: null }
+      }
+      return { page: 'home' }
+
+    case 'all-features':
     case 'gmp-tracker':
       return { page: 'home' }
   }

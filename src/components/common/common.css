@@ -143,6 +143,13 @@
   color: var(--text-primary);
 }
 
+.toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+
 .toast-action-btn {
   padding: 0.24rem 0.62rem;
   border-radius: 999px;
@@ -153,6 +160,21 @@
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toast-dismiss-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 

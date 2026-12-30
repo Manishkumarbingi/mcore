@@ -7,6 +7,7 @@ import { AllFeaturesPage } from './pages/AllFeaturesPage'
 import { BillAlertsPage } from './pages/BillAlertsPage'
 import { ExpensesPage } from './pages/ExpensesPage'
 import { HomePage } from './pages/HomePage'
+import { IpoCheckPage } from './pages/IpoCheckPage'
 import { IpoTrackerPage } from './pages/IpoTrackerPage'
 import { RecipeBookPage } from './pages/RecipeBookPage'
 import { useRouter } from './router/RouterContext'
@@ -68,12 +69,15 @@ function AppViewportShell() {
     e.preventDefault()
   }, [])
 
-  const deviceClassName =
-    route.page === 'gmp-tracker'
-      ? 'mcore-device viewer-open'
-      : route.page === 'home'
-        ? 'mcore-device'
-        : 'mcore-device native-open'
+  const isFullFrameViewer =
+    route.page === 'gmp-tracker' ||
+    (route.page === 'ipo-check' && route.portal !== null)
+
+  const deviceClassName = isFullFrameViewer
+    ? 'mcore-device viewer-open'
+    : route.page === 'home'
+      ? 'mcore-device'
+      : 'mcore-device native-open'
 
   return (
     <div className="mcore-stage" onContextMenu={handleContextMenu}>
@@ -87,6 +91,13 @@ function AppViewportShell() {
         )}
         {route.page === 'all-features' && <AllFeaturesPage />}
         {route.page === 'gmp-tracker' && <IpoTrackerPage />}
+        {route.page === 'ipo-check' && (
+          <IpoCheckPage
+            activeIpoId={route.ipoId}
+            activePortalCode={route.portal}
+            activePanParam={route.pan}
+          />
+        )}
         {route.page === 'bills' && <BillAlertsPage focusBillId={route.focusBillId} />}
         {route.page === 'expenses' && <ExpensesPage activeNoteId={route.noteId} />}
         {route.page === 'recipes' && (
@@ -112,8 +123,15 @@ export default function App() {
     return false
   }, [activeModal])
 
+  const handleRouteChange = useCallback(() => {
+    setActiveModal(null)
+  }, [])
+
   return (
-    <RouterProvider onBackIntercept={handleBackIntercept}>
+    <RouterProvider
+      onBackIntercept={handleBackIntercept}
+      onRouteChange={handleRouteChange}
+    >
       <AppStateProvider activeModal={activeModal} onModalChange={setActiveModal}>
         <AppViewportShell />
       </AppStateProvider>

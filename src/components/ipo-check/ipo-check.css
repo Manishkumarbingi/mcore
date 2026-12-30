@@ -1,0 +1,587 @@
+/* ==========================================================================
+   IPO Check (Multi-PAN Allotment) Styles
+   ========================================================================== */
+
+.pan-vault-card {
+  padding: 0.92rem 0.95rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(16, 52, 38, 0.8) 0%, rgba(9, 31, 22, 0.9) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.pan-vault-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pan-vault-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pan-vault-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-200);
+}
+
+.pan-vault-count {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gold-300);
+}
+
+.pan-vault-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pan-eye-btn {
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pan-empty-strip {
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px dashed rgba(212, 175, 55, 0.24);
+  background: rgba(6, 22, 16, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.pan-empty-text {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.pan-chips-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pan-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.68rem;
+  border-radius: 13px;
+  background: rgba(6, 23, 17, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.pan-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.pan-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(243, 220, 138, 0.25), rgba(16, 185, 129, 0.22));
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-200);
+  flex-shrink: 0;
+}
+
+.pan-profile-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pan-profile-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pan-profile-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-300);
+}
+
+.pan-profile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-shrink: 0;
+}
+
+.pan-mini-btn {
+  padding: 0.24rem 0.52rem;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Search & Filter Controls */
+.ipo-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ipo-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ipo-search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.ipo-search-icon {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--gold-400);
+  pointer-events: none;
+}
+
+.ipo-search-input {
+  width: 100%;
+  padding: 0.66rem 2rem 0.66rem 2.25rem;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: rgba(8, 28, 20, 0.88);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.ipo-search-input:focus {
+  border-color: var(--gold-400);
+}
+
+.ipo-search-clear {
+  position: absolute;
+  right: 0.55rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.ipo-refresh-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: rgba(16, 54, 39, 0.72);
+  color: var(--gold-200);
+  font-size: 0.95rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ipo-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1rem;
+}
+
+.ipo-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.ipo-filter-pill {
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: rgba(11, 38, 28, 0.6);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ipo-filter-pill.active {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: var(--gold-200);
+}
+
+/* IPO List Cards */
+.ipo-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.ipo-option-card {
+  width: 100%;
+  padding: 0.82rem 0.9rem;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: rgba(11, 38, 28, 0.72);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.ipo-option-card:active {
+  transform: scale(0.985);
+}
+
+.ipo-option-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.ipo-option-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.ipo-option-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ipo-tag {
+  padding: 0.12rem 0.46rem;
+  border-radius: 999px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+}
+
+.ipo-tag.out {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #bbf7d0;
+}
+
+.ipo-tag.upcoming {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+
+.ipo-tag.instant {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #a7f3d0;
+}
+
+.ipo-tag.registrar {
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.3);
+  color: var(--gold-200);
+}
+
+.ipo-option-meta {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+
+.ipo-check-cta-chip {
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--gold-200);
+  flex-shrink: 0;
+}
+
+/* Quick Direct Portals Strip */
+.quick-portals-card {
+  padding: 0.85rem 0.9rem;
+  border-radius: 18px;
+  background: rgba(8, 28, 20, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.quick-portals-title {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.quick-portals-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.quick-portal-chip {
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(16, 54, 39, 0.6);
+  color: var(--gold-200);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Selected IPO Allotment Check View */
+.selected-ipo-hero {
+  padding: 1rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #113b2b 0%, #092218 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.selected-ipo-name {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.allotment-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pan-result-card {
+  padding: 0.88rem 0.92rem;
+  border-radius: 18px;
+  background: rgba(10, 35, 25, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pan-result-card.allotted {
+  background: linear-gradient(145deg, rgba(16, 92, 62, 0.68) 0%, rgba(9, 36, 25, 0.92) 100%);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.18);
+}
+
+.pan-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.status-pill {
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.status-pill.allotted {
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(110, 231, 183, 0.6);
+  color: #a7f3d0;
+}
+
+.status-pill.not-allotted {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  color: #fde68a;
+}
+
+.status-pill.not-applied {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text-muted);
+}
+
+.status-pill.portal-required,
+.status-pill.awaiting-upload {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: var(--gold-200);
+}
+
+.status-pill.error {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+.pan-result-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.pan-result-msg {
+  font-size: 0.75rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+}
+
+.pan-result-card.allotted .pan-result-msg {
+  color: #d1fae5;
+  font-weight: 600;
+}
+
+.portal-launch-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-200);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* In-App Registrar Viewer + Top Multi-PAN Switcher Bar */
+.viewer-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.registrar-pan-switcher-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: #0b281d;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.registrar-pan-bar-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.registrar-pan-chips-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.registrar-pan-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pan-switch-chip {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(16, 54, 39, 0.85);
+  color: var(--gold-200);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease;
+}
+
+.pan-switch-chip:active {
+  transform: scale(0.95);
+}
+
+.pan-switch-chip.copied {
+  background: linear-gradient(135deg, #f3dc8a 0%, #d4af37 68%, #b38b22 100%);
+  border-color: rgba(251, 240, 196, 0.65);
+  color: #191102;
+}

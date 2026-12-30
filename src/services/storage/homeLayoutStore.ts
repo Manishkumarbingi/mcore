@@ -1,5 +1,6 @@
 import {
   DEFAULT_PINNED_MODULE_IDS,
+  HOME_MODULES,
   MAX_PINNED_HOME_SLOTS,
   isValidModuleId,
   type ModuleId,
@@ -8,6 +9,8 @@ import { createPersistentStore } from './persistentStore'
 
 export interface HomeLayoutSnapshot {
   pinnedIds: ModuleId[]
+  /** Module IDs known when user saved layout, so newly built apps auto-fill free slots (< 5) */
+  knownIds?: ModuleId[]
   /** True once user has manually customized their 5 home slots */
   customized: boolean
   updatedAt: string
@@ -35,6 +38,7 @@ export const homeLayoutStore = createPersistentStore<HomeLayoutSnapshot>({
   changeEventName: HOME_LAYOUT_CHANGED_EVENT,
   createDefault: () => ({
     pinnedIds: [...DEFAULT_PINNED_MODULE_IDS],
+    knownIds: HOME_MODULES.map((m) => m.id),
     customized: false,
     updatedAt: new Date(0).toISOString(),
   }),
@@ -46,11 +50,19 @@ export const homeLayoutStore = createPersistentStore<HomeLayoutSnapshot>({
 
       const customized = Boolean(parsed.customized)
       let pinnedIds = sanitizePinnedIds(parsed.pinnedIds)
+      const knownSet = new Set<string>(
+        Array.isArray(parsed.knownIds) ? parsed.knownIds : pinnedIds,
+      )
 
-      // If user hasn't manually customized yet and a new module was added while < 5 slots used, auto-fill up to 5
-      if (!customized && pinnedIds.length < MAX_PINNED_HOME_SLOTS) {
+      // Auto-fill open slots (< 5) when uncustomized OR when a brand-new module was just added
+      if (pinnedIds.length < MAX_PINNED_HOME_SLOTS) {
         for (const id of DEFAULT_PINNED_MODULE_IDS) {
-          if (!pinnedIds.includes(id) && pinnedIds.length < MAX_PINNED_HOME_SLOTS) {
+          const isBrandNewModule = !knownSet.has(id)
+          if (
+            !pinnedIds.includes(id) &&
+            pinnedIds.length < MAX_PINNED_HOME_SLOTS &&
+            (!customized || isBrandNewModule)
+          ) {
             pinnedIds = [...pinnedIds, id]
           }
         }
@@ -58,6 +70,7 @@ export const homeLayoutStore = createPersistentStore<HomeLayoutSnapshot>({
 
       return {
         pinnedIds,
+        knownIds: HOME_MODULES.map((m) => m.id),
         customized,
         updatedAt:
           typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),

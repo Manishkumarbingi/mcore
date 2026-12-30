@@ -1,6 +1,7 @@
 import { billsStore } from './billsStore'
 import { expensesStore } from './expensesStore'
 import { homeLayoutStore } from './homeLayoutStore'
+import { ipoCheckStore } from './ipoCheckStore'
 import { recipesStore } from './recipesStore'
 
 interface MCoreMasterBackup {
@@ -10,6 +11,7 @@ interface MCoreMasterBackup {
   bills: ReturnType<typeof billsStore.load>
   expenses: ReturnType<typeof expensesStore.load>
   recipes: ReturnType<typeof recipesStore.load>
+  ipoCheck?: ReturnType<typeof ipoCheckStore.load>
   homeLayout: ReturnType<typeof homeLayoutStore.load>
 }
 
@@ -21,6 +23,7 @@ export function exportMasterBackupFile(): void {
     bills: billsStore.load(),
     expenses: expensesStore.load(),
     recipes: recipesStore.load(),
+    ipoCheck: ipoCheckStore.load(),
     homeLayout: homeLayoutStore.load(),
   }
 
@@ -58,6 +61,10 @@ export function importMasterBackupJson(rawJson: string): {
     }
     if (parsed.recipes) {
       const res = recipesStore.importBackupJson(JSON.stringify(parsed.recipes))
+      if (res.ok) restoredSections += 1
+    }
+    if (parsed.ipoCheck) {
+      const res = ipoCheckStore.importBackupJson(JSON.stringify(parsed.ipoCheck))
       if (res.ok) restoredSections += 1
     }
     if (parsed.homeLayout) {

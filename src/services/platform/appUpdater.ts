@@ -25,7 +25,7 @@ export function getCurrentBuildNumber(): number {
 export function getCurrentVersionLabel(): string {
   const raw = import.meta.env.VITE_APP_VERSION as string | undefined
   if (raw && raw.trim()) return raw.trim()
-  return '2.0.dev'
+  return '0.0'
 }
 
 export async function checkRemoteApkStatus(): Promise<ApkUpdateState> {
@@ -45,9 +45,9 @@ export async function checkRemoteApkStatus(): Promise<ApkUpdateState> {
     const fullRemote: RemoteVersionManifest = {
       versionCode: remote.versionCode,
       versionName:
-        typeof remote.versionName === 'string'
+        typeof remote.versionName === 'string' && remote.versionName.trim()
           ? remote.versionName
-          : `2.0.${remote.versionCode}`,
+          : `${getCurrentVersionLabel().split('.')[0]}.${remote.versionCode}`,
       apkUrl: remote.apkUrl,
       publishedAt: typeof remote.publishedAt === 'string' ? remote.publishedAt : '',
     }

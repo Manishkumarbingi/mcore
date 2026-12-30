@@ -23,12 +23,51 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
+
+      - name: Compute single-dot app version (e.g. 2.0, 2.1, 3.0)
+        id: ver
+        run: |
+          APP_VERSION=$(node -e '
+            const { execFileSync } = require("child_process");
+            const fs = require("fs");
+            const curVer = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+            const [majorStr, baseMinorStr = "0"] = curVer.split(".");
+            const shas = execFileSync("git", ["log", "--first-parent", "--format=%H", "--", "package.json"], { encoding: "utf8" })
+              .trim()
+              .split(/\r?\n/)
+              .filter(Boolean);
+            let introducedSha = shas[0] || "";
+            for (const sha of shas) {
+              try {
+                const raw = execFileSync("git", ["show", `${sha}:package.json`], { encoding: "utf8" });
+                if (JSON.parse(raw).version === curVer) {
+                  introducedSha = sha;
+                } else {
+                  break;
+                }
+              } catch {
+                break;
+              }
+            }
+            let commitsSince = 0;
+            if (introducedSha) {
+              commitsSince = Number.parseInt(
+                execFileSync("git", ["rev-list", "--first-parent", "--count", `${introducedSha}..HEAD`], { encoding: "utf8" }).trim(),
+                10
+              ) || 0;
+            }
+            process.stdout.write(`${majorStr}.${Number.parseInt(baseMinorStr, 10) + commitsSince}`);
+          ')
+          echo "version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved MCore version: v${APP_VERSION} (buildCode=${GITHUB_RUN_NUMBER})"
 
       - name: Setup Java 21 for Android Gradle
         uses: actions/setup-java@v4
@@ -44,7 +83,7 @@ jobs:
         env:
           BASE_PATH: /
           VITE_BUILD_NUMBER: ${{ github.run_number }}
-          VITE_APP_VERSION: 2.0.${{ github.run_number }}
+          VITE_APP_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run build
 
       - name: Sync Capacitor Android assets
@@ -70,7 +109,7 @@ jobs:
         working-directory: android
         env:
           MCORE_VERSION_CODE: ${{ github.run_number }}
-          MCORE_VERSION_NAME: 2.0.${{ github.run_number }}
+          MCORE_VERSION_NAME: ${{ steps.ver.outputs.version }}
           MCORE_KEYSTORE_PATH: ${{ runner.temp }}/mcore-release.keystore
           MCORE_KEYSTORE_PASSWORD: ${{ secrets.MCORE_KEYSTORE_PASSWORD }}
           MCORE_KEY_ALIAS: ${{ secrets.MCORE_KEY_ALIAS }}
@@ -83,12 +122,13 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_BUILD_NUMBER: ${{ github.run_number }}
-          VITE_APP_VERSION: 2.0.${{ github.run_number }}
+          VITE_APP_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run build
 
       - name: Attach signed MCore.apk and version.json to GitHub Pages
         env:
           BUILD_NUM: ${{ github.run_number }}
+          APP_VER: ${{ steps.ver.outputs.version }}
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
@@ -99,7 +139,7 @@ jobs:
           cat <<EOF > dist/version.json
           {
             "versionCode": ${BUILD_NUM},
-            "versionName": "2.0.${BUILD_NUM}",
+            "versionName": "${APP_VER}",
             "apkUrl": "${APK_URL}",
             "publishedAt": "${PUBLISHED_AT}"
           }

@@ -1,6 +1,7 @@
 export { AppTileSquircle, type IconProps } from './AppTileSquircle'
 export { BillAlertsIcon } from './BillAlertsIcon'
 export { ExpensesIcon } from './ExpensesIcon'
+export { IpoCheckIcon } from './IpoCheckIcon'
 export { IpoTrackerIcon } from './IpoTrackerIcon'
 export { MCoreLogo, type MCoreLogoProps } from './MCoreLogo'
 export { MoreAppsIcon } from './MoreAppsIcon'

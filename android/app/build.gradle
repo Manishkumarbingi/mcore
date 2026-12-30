@@ -1,7 +1,13 @@
 apply plugin: 'com.android.application'
 
+import groovy.json.JsonSlurper
+
+def pkgJson = new JsonSlurper().parseText(file('../../package.json').text)
+def pkgParts = pkgJson.version.tokenize('.')
+def pkgSingleDot = "${pkgParts[0]}.${pkgParts.size() > 1 ? pkgParts[1] : '0'}"
+
 def mcoreVersionCode = (System.getenv("MCORE_VERSION_CODE") ?: "1").toInteger()
-def mcoreVersionName = System.getenv("MCORE_VERSION_NAME") ?: "2.0.0"
+def mcoreVersionName = System.getenv("MCORE_VERSION_NAME") ?: pkgSingleDot
 def keystorePath = System.getenv("MCORE_KEYSTORE_PATH")
 
 android {

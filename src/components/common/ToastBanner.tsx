@@ -8,21 +8,29 @@ export function ToastBanner() {
   return (
     <div className="toast-banner" role="status">
       <span>{toast.text}</span>
-      {toast.actionLabel && toast.onAction ? (
+      <div className="toast-actions">
+        {toast.actionLabel && toast.onAction && (
+          <button
+            type="button"
+            className="toast-action-btn"
+            onClick={() => {
+              const action = toast.onAction
+              dismissToast()
+              action?.()
+            }}
+          >
+            {toast.actionLabel}
+          </button>
+        )}
         <button
           type="button"
-          className="toast-action-btn"
-          onClick={() => {
-            toast.onAction?.()
-          }}
+          className="toast-dismiss-btn"
+          onClick={dismissToast}
+          aria-label="Dismiss notification"
         >
-          {toast.actionLabel}
+          ✕
         </button>
-      ) : (
-        <button type="button" className="toast-action-btn" onClick={dismissToast}>
-          OK
-        </button>
-      )}
+      </div>
     </div>
   )
 }
