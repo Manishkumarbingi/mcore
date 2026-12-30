@@ -7,6 +7,7 @@ import {
 import { expensesStore } from '../storage/expensesStore'
 import { homeLayoutStore } from '../storage/homeLayoutStore'
 import { ipoCheckStore } from '../storage/ipoCheckStore'
+import { plannerStore, runPlannerDailyMaintenance } from '../storage/plannerStore'
 import { recipesStore } from '../storage/recipesStore'
 
 export const DESKTOP_SPLASH_DURATION_MS = 1150
@@ -52,7 +53,9 @@ export async function preloadAppResources(): Promise<void> {
     recipesStore.hydrate(),
     homeLayoutStore.hydrate(),
     ipoCheckStore.hydrate(),
+    plannerStore.hydrate(),
   ])
+  runPlannerDailyMaintenance()
   void checkBrowserPost11AmNotifications()
 }
 

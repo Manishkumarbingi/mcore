@@ -20,6 +20,7 @@ export type AppRoute =
   | { page: 'bills'; focusBillId: string | null }
   | { page: 'expenses'; noteId: ExpenseNoteId | null }
   | { page: 'recipes'; categoryId: string | null; recipeId: string | null }
+  | { page: 'planner'; day: string | null }
 
 export function parseHashToRoute(rawHash: string): AppRoute {
   const cleanHash = rawHash.replace(/^#/, '')
@@ -77,6 +78,12 @@ export function parseHashToRoute(rawHash: string): AppRoute {
         recipeId: params.get('recipe') || null,
       }
 
+    case 'planner':
+      return {
+        page: 'planner',
+        day: params.get('day') || null,
+      }
+
     default:
       return { page: 'home' }
   }
@@ -119,6 +126,11 @@ export function serializeRouteToHash(route: AppRoute): string {
       const qs = params.toString()
       return qs ? `#/app/recipes?${qs}` : '#/app/recipes'
     }
+
+    case 'planner':
+      return route.day
+        ? `#/app/planner?day=${encodeURIComponent(route.day)}`
+        : '#/app/planner'
   }
 }
 
@@ -163,6 +175,12 @@ export function resolveStepBackRoute(route: AppRoute): AppRoute | null {
     case 'bills':
       if (route.focusBillId) {
         return { page: 'bills', focusBillId: null }
+      }
+      return { page: 'home' }
+
+    case 'planner':
+      if (route.day) {
+        return { page: 'planner', day: null }
       }
       return { page: 'home' }
 

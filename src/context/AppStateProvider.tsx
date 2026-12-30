@@ -19,6 +19,7 @@ import {
   homeLayoutStore,
   sanitizePinnedIds,
 } from '../services/storage/homeLayoutStore'
+import { runPlannerDailyMaintenance } from '../services/storage/plannerStore'
 import {
   AppStateContext,
   type ActiveModalState,
@@ -115,6 +116,7 @@ export function AppStateProvider({
   const refreshHubMetrics = useCallback(() => {
     setTimeSnap(getTimeGreetingSnapshot())
     setUrgentBillsCount(getUrgentBillsCount())
+    runPlannerDailyMaintenance()
   }, [])
 
   useEffect(() => {

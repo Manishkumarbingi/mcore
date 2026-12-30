@@ -9,6 +9,7 @@ import { ExpensesPage } from './pages/ExpensesPage'
 import { HomePage } from './pages/HomePage'
 import { IpoCheckPage } from './pages/IpoCheckPage'
 import { IpoTrackerPage } from './pages/IpoTrackerPage'
+import { PlannerPage } from './pages/PlannerPage'
 import { RecipeBookPage } from './pages/RecipeBookPage'
 import { useRouter } from './router/RouterContext'
 import { RouterProvider } from './router/RouterProvider'
@@ -106,6 +107,7 @@ function AppViewportShell() {
             activeRecipeId={route.recipeId}
           />
         )}
+        {route.page === 'planner' && <PlannerPage activeDayYmd={route.day} />}
       </div>
     </div>
   )

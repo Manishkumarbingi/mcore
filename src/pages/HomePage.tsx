@@ -4,6 +4,7 @@ import { ApkUpdateBanner } from '../components/home/ApkUpdateBanner'
 import { AppLauncherGrid } from '../components/home/AppLauncherGrid'
 import { CustomizeHomeModal } from '../components/home/CustomizeHomeModal'
 import { GreetingBanner } from '../components/home/GreetingBanner'
+import { HomeTodoSection } from '../components/home/HomeTodoSection'
 import { HubProfileModal } from '../components/home/HubProfileModal'
 import '../components/home/home.css'
 import { useAppState } from '../context/AppStateContext'
@@ -41,6 +42,7 @@ export function HomePage({ hiddenBehindSplash = false }: HomePageProps) {
         <ApkUpdateBanner />
         <GreetingBanner />
         <AppLauncherGrid />
+        <HomeTodoSection />
       </main>
 
       {activeModal?.type === 'customize-home' && <CustomizeHomeModal />}

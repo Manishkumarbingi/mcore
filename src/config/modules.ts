@@ -4,11 +4,18 @@ import {
   ExpensesIcon,
   IpoCheckIcon,
   IpoTrackerIcon,
+  PlannerIcon,
   RecipeBookIcon,
   type IconProps,
 } from '../assets/icons'
 
-export type ModuleId = 'gmp-tracker' | 'bills' | 'expenses' | 'recipes' | 'ipo-check'
+export type ModuleId =
+  | 'gmp-tracker'
+  | 'bills'
+  | 'expenses'
+  | 'recipes'
+  | 'ipo-check'
+  | 'planner'
 export type ModuleLayoutMode = 'in-app-webview' | 'native'
 
 export interface HomeAppModule {
@@ -73,6 +80,15 @@ export const HOME_MODULES: readonly HomeAppModule[] = [
     keywords: ['ipo', 'allotment', 'pan', 'check', 'status', 'mufg', 'kfintech', 'bigshare', 'shares'],
     mode: 'native',
     Icon: IpoCheckIcon,
+  },
+  {
+    id: 'planner',
+    title: 'Planner',
+    categoryLabel: 'Schedule',
+    description: 'Monthly calendar for multi-day events (9:00 AM alerts) and scheduled daily tasks.',
+    keywords: ['planner', 'calendar', 'tasks', 'events', 'todo', 'schedule', 'month', 'reminder'],
+    mode: 'native',
+    Icon: PlannerIcon,
   },
 ] as const
 

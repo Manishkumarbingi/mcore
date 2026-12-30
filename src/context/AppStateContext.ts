@@ -5,6 +5,10 @@ import type { BillItem } from '../services/notifications/billSchedule'
 import type { ApkUpdateState } from '../services/platform/appUpdater'
 import type { TimeGreetingSnapshot } from '../services/platform/timeGreeting'
 import type { SavedPanProfile } from '../services/storage/ipoCheckStore'
+import type {
+  PlannerEventItem,
+  PlannerTaskItem,
+} from '../services/storage/plannerStore'
 import type { RecipeItem } from '../services/storage/recipesStore'
 
 /**
@@ -23,6 +27,14 @@ export type ActiveModalState =
   | { type: 'recipes-backup' }
   | { type: 'pan-form'; profile?: SavedPanProfile }
   | { type: 'ipo-check-backup' }
+  | {
+      type: 'planner-item-form'
+      defaultDate: string
+      initialKind?: 'event' | 'task'
+      editEvent?: PlannerEventItem
+      editTask?: PlannerTaskItem
+    }
+  | { type: 'planner-backup' }
 
 export interface GlobalToastState {
   id: number

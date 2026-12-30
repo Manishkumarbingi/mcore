@@ -5,7 +5,7 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App.tsx'
 import './styles/global.css'
 
-if (!Capacitor.isNativePlatform()) {
+if (!import.meta.env.DEV && !Capacitor.isNativePlatform()) {
   registerSW({
     immediate: true,
     onRegisteredSW(_swUrl, registration) {

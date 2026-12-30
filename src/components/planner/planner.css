@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Planner (Google Calendar-Style Month View + Day & Form Sheets)
+   ========================================================================== */
+
+.planner-page {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: linear-gradient(180deg, #082017 0%, #061811 100%);
+  overflow: hidden;
+}
+
+.planner-month-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem 0.5rem;
+  background: #082017;
+}
+
+.planner-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.planner-nav-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: rgba(16, 54, 39, 0.72);
+  color: var(--gold-200);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planner-nav-arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.planner-month-label {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 132px;
+  text-align: center;
+}
+
+.planner-today-btn {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-200);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Framed Vault Card Grid (Option 4) */
+.planner-vault-frame {
+  flex: 1;
+  min-height: 0;
+  margin: 0.15rem 0.85rem max(0.85rem, calc(env(safe-area-inset-bottom) + 0.65rem));
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(11, 38, 28, 0.68);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-weekdays-row {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0.48rem 0;
+  background: rgba(16, 54, 39, 0.78);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.planner-weekday-cell {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-300);
+}
+
+.planner-grid-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.planner-day-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  border: none;
+  border-right: 1px solid rgba(52, 211, 153, 0.085);
+  border-bottom: 1px solid rgba(52, 211, 153, 0.085);
+  padding: 0.28rem 0 0.2rem;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+
+.planner-day-cell.weekend {
+  background: rgba(4, 15, 11, 0.28);
+}
+
+.planner-day-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.planner-day-cell.last-row {
+  border-bottom: none;
+}
+
+.planner-day-cell:active:not(:disabled) {
+  background: rgba(212, 175, 55, 0.09);
+}
+
+.planner-day-cell:focus-visible {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.planner-day-cell.past-day .planner-day-num {
+  opacity: 0.55;
+}
+
+.planner-day-cell.outside-month {
+  opacity: 0.34;
+}
+
+.planner-day-cell:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+.planner-day-num-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.planner-day-num {
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planner-day-num.today {
+  background: linear-gradient(135deg, #f3dc8a 0%, #d4af37 100%);
+  color: #191102;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
+}
+
+.planner-day-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Event & Task Cell Chips (Supporting Spanning Multi-Day Bars) */
+.cal-chip {
+  height: 16px;
+  line-height: 16px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 2px;
+  border-radius: 4px;
+}
+
+.cal-chip.span-start {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cal-chip.span-mid {
+  margin-left: 0;
+  margin-right: 0;
+  border-radius: 0;
+}
+
+.cal-chip.span-end {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.cal-chip.event-chip,
+.cal-chip.color-emerald,
+.cal-chip.color-sky,
+.cal-chip.color-gold,
+.cal-chip.color-coral {
+  background: linear-gradient(90deg, #34d399 0%, #10b981 100%);
+  color: #042418;
+}
+
+.cal-chip.task-chip {
+  background: rgba(243, 220, 138, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: var(--gold-200);
+  height: 16px;
+  line-height: 14px;
+}
+
+.cal-chip.task-chip.done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.cal-more-count {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--gold-300);
+  padding-left: 4px;
+  line-height: 1.1;
+}
+
+/* Floating Bottom-Right + FAB (Like Google Calendar) */
+.planner-fab {
+  position: absolute;
+  right: 1.1rem;
+  bottom: max(1.15rem, calc(env(safe-area-inset-bottom) + 0.9rem));
+  z-index: 15;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  border: 1px solid rgba(251, 240, 196, 0.55);
+  background: linear-gradient(145deg, #f5e193 0%, #d4af37 58%, #ae861f 100%);
+  color: #191102;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 4px 14px rgba(212, 175, 55, 0.32);
+  transition: transform 0.15s ease;
+}
+
+.planner-fab:active {
+  transform: scale(0.93);
+}
+
+/* Day Detail & Form Sheet Elements */
+.planner-kind-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  padding: 0.25rem;
+  border-radius: 13px;
+  background: rgba(6, 22, 16, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.planner-kind-tab {
+  padding: 0.48rem 0.5rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.planner-kind-tab.active {
+  background: rgba(212, 175, 55, 0.2);
+  color: var(--gold-200);
+}
+
+.day-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.day-item-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 0.72rem;
+  border-radius: 14px;
+  background: rgba(7, 25, 18, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.day-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.day-event-bar {
+  width: 4px;
+  min-height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+}
+
+.day-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.day-item-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.day-item-title.done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.day-item-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.day-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}

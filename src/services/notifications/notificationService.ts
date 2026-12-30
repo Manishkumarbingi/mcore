@@ -13,16 +13,18 @@ import {
 export const REMINDER_HOUR = 11
 export const REMINDER_MINUTE = 0
 const BILLS_CHANNEL_ID = 'mcore-bills-alerts'
+/** Bill notification IDs stay strictly < 1_000_000_000; 9 AM Planner/Todo IDs use >= 1_000_000_000 */
+export const PLANNER_NOTIFICATION_ID_MIN = 1_000_000_000
 
 let channelInitialized = false
 
-function hashToPositiveInt32(key: string): number {
+function hashToBillNotificationId(key: string): number {
   let hash = 2166136261
   for (let i = 0; i < key.length; i++) {
     hash ^= key.charCodeAt(i)
     hash = Math.imul(hash, 16777619)
   }
-  return (Math.abs(hash) % 2_147_483_000) + 1
+  return (Math.abs(hash) % 999_999_000) + 1
 }
 
 function parseYMDLocal(ymd: string): { year: number; month: number; day: number } {
@@ -121,7 +123,7 @@ function buildNotificationsForBill(bill: BillItem, now: Date): LocalNotification
 
     const copy = buildAlertCopyForOffset(bill, offsetDays)
     scheduled.push({
-      id: hashToPositiveInt32(`${bill.id}:${bill.dueDate}:${offsetDays}`),
+      id: hashToBillNotificationId(`${bill.id}:${bill.dueDate}:${offsetDays}`),
       title: copy.title,
       body: copy.body,
       channelId: BILLS_CHANNEL_ID,
@@ -237,9 +239,12 @@ export async function syncScheduledBillNotifications(bills: BillItem[]): Promise
     await ensureAndroidChannel()
 
     const pending = await LocalNotifications.getPending()
-    if (pending.notifications.length > 0) {
+    const billNotifications = pending.notifications.filter(
+      (n) => n.id < PLANNER_NOTIFICATION_ID_MIN,
+    )
+    if (billNotifications.length > 0) {
       await LocalNotifications.cancel({
-        notifications: pending.notifications.map((n) => ({ id: n.id })),
+        notifications: billNotifications.map((n) => ({ id: n.id })),
       })
     }
 
@@ -277,7 +282,7 @@ export async function fireInstantTestNotification(
     await LocalNotifications.schedule({
       notifications: [
         {
-          id: hashToPositiveInt32(`test:${bill.id}:${Date.now()}`),
+          id: hashToBillNotificationId(`test:${bill.id}:${Date.now()}`),
           title: copy.title,
           body: copy.body,
           channelId: BILLS_CHANNEL_ID,
@@ -335,8 +340,14 @@ export async function fireInstantTestNotification(
   }
 }
 
+export interface NativeNotificationDeepLinkHandlers {
+  onOpenBill: (billId: string) => void
+  onOpenPlannerDate?: (ymd: string) => void
+  onOpenHomeTodos?: () => void
+}
+
 export function registerNativeNotificationClickListener(
-  onOpenBill: (billId: string) => void,
+  handlers: NativeNotificationDeepLinkHandlers,
 ): () => void {
   if (!Capacitor.isNativePlatform()) {
     return () => {}
@@ -345,9 +356,19 @@ export function registerNativeNotificationClickListener(
   const listenerPromise = LocalNotifications.addListener(
     'localNotificationActionPerformed',
     (action) => {
-      const extra = action.notification.extra as { billId?: string } | undefined
+      const extra = action.notification.extra as
+        | {
+            billId?: string
+            plannerDate?: string
+            openHomeTodos?: boolean
+          }
+        | undefined
       if (extra?.billId) {
-        onOpenBill(extra.billId)
+        handlers.onOpenBill(extra.billId)
+      } else if (extra?.plannerDate) {
+        handlers.onOpenPlannerDate?.(extra.plannerDate)
+      } else if (extra?.openHomeTodos) {
+        handlers.onOpenHomeTodos?.()
       }
     },
   )

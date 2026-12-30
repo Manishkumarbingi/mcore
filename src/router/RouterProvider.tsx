@@ -77,6 +77,9 @@ export function RouterProvider({
         case 'ipo-check':
           navigate({ page: 'ipo-check', ipoId: null, portal: null, pan: null })
           break
+        case 'planner':
+          navigate({ page: 'planner', day: null })
+          break
       }
     },
     [navigate],
@@ -114,7 +117,15 @@ export function RouterProvider({
       }
     }
 
-    const removeNativeNotifListener = registerNativeNotificationClickListener(focusBillDeepLink)
+    const removeNativeNotifListener = registerNativeNotificationClickListener({
+      onOpenBill: focusBillDeepLink,
+      onOpenPlannerDate: (ymd) => {
+        navigate({ page: 'planner', day: ymd || null })
+      },
+      onOpenHomeTodos: () => {
+        goHome()
+      },
+    })
 
     let removeBackListener: (() => void) | undefined
     if (Capacitor.isNativePlatform()) {
@@ -155,7 +166,7 @@ export function RouterProvider({
       removeNativeNotifListener()
       removeBackListener?.()
     }
-  }, [navigate, stepBack])
+  }, [navigate, goHome, stepBack])
 
   const value = useMemo(
     () => ({ route, navigate, openModule, openAllFeatures, goHome, stepBack }),

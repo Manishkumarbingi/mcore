@@ -21,6 +21,7 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   padding: 0.95rem 1rem max(1.25rem, calc(env(safe-area-inset-bottom) + 1rem));
   display: flex;
   flex-direction: column;
@@ -28,6 +29,10 @@
   max-width: 680px;
   width: 100%;
   margin: 0 auto;
+}
+
+.module-scroll-body::-webkit-scrollbar {
+  display: none;
 }
 
 /* Standardized Module Topbar */
@@ -352,21 +357,23 @@
 }
 
 .secondary-actions-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0.55rem;
 }
 
 .secondary-action-btn {
-  flex: 1;
-  padding: 0.58rem 0.65rem;
-  border-radius: 12px;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 0.65rem;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
