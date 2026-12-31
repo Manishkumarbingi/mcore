@@ -9,6 +9,11 @@ import {
   getTodayIST,
   type BillItem,
 } from './billSchedule'
+import {
+  buildScheduledPlannerNotifications,
+  ensurePlannerAndroidChannel,
+  type PlannerStateSnapshot,
+} from './plannerNotificationService'
 
 export const REMINDER_HOUR = 11
 export const REMINDER_MINUTE = 0
@@ -225,43 +230,115 @@ export async function getNotificationPermissionStatus(): Promise<boolean> {
   return false
 }
 
-export async function syncScheduledBillNotifications(bills: BillItem[]): Promise<number> {
-  if (!Capacitor.isNativePlatform()) {
-    return 0
-  }
-
+function readStoredBillsFromLocal(): BillItem[] {
+  if (typeof window === 'undefined') return []
   try {
-    const perm = await LocalNotifications.checkPermissions()
-    if (perm.display !== 'granted') {
-      return 0
-    }
-
-    await ensureAndroidChannel()
-
-    const pending = await LocalNotifications.getPending()
-    const billNotifications = pending.notifications.filter(
-      (n) => n.id < PLANNER_NOTIFICATION_ID_MIN,
-    )
-    if (billNotifications.length > 0) {
-      await LocalNotifications.cancel({
-        notifications: billNotifications.map((n) => ({ id: n.id })),
-      })
-    }
-
-    const now = new Date()
-    const allToSchedule: LocalNotificationSchema[] = []
-    for (const bill of bills) {
-      allToSchedule.push(...buildNotificationsForBill(bill, now))
-    }
-
-    if (allToSchedule.length > 0) {
-      await LocalNotifications.schedule({ notifications: allToSchedule })
-    }
-
-    return allToSchedule.length
+    const raw = window.localStorage.getItem('mcore.bills.state.v1')
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as { bills?: BillItem[] } | null
+    return Array.isArray(parsed?.bills) ? parsed.bills : []
   } catch {
-    return 0
+    return []
   }
+}
+
+function readStoredPlannerFromLocal(): PlannerStateSnapshot {
+  const empty: PlannerStateSnapshot = {
+    events: [],
+    tasks: [],
+    todos: [],
+    updatedAt: new Date(0).toISOString(),
+  }
+  if (typeof window === 'undefined') return empty
+  try {
+    const raw = window.localStorage.getItem('mcore.planner.state.v1')
+    if (!raw) return empty
+    const parsed = JSON.parse(raw) as Partial<PlannerStateSnapshot> | null
+    if (!parsed || typeof parsed !== 'object') return empty
+    return {
+      events: Array.isArray(parsed.events) ? parsed.events : [],
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+      todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+      updatedAt:
+        typeof parsed.updatedAt === 'string' ? parsed.updatedAt : empty.updatedAt,
+    }
+  } catch {
+    return empty
+  }
+}
+
+// Serialized mutex queue so concurrent hydrate/save calls never interleave cancel + schedule
+let notificationSyncMutex: Promise<{ billCount: number; plannerCount: number }> =
+  Promise.resolve({ billCount: 0, plannerCount: 0 })
+
+/**
+ * Single atomic, mutex-serialized notification synchronizer for all of MCore:
+ * Cancels 100% of pending Android alarms (purging any legacy v1.1 orphan IDs) and schedules
+ * the exact active 11:00 AM Bill Alerts + 9:00 AM Planner/Todo alerts in one clean pass.
+ */
+export function syncAllMCoreNotifications(overrides?: {
+  bills?: BillItem[]
+  plannerSnapshot?: PlannerStateSnapshot
+}): Promise<{ billCount: number; plannerCount: number }> {
+  const nextRun = notificationSyncMutex.then(async () => {
+    if (!Capacitor.isNativePlatform()) {
+      return { billCount: 0, plannerCount: 0 }
+    }
+
+    try {
+      const perm = await LocalNotifications.checkPermissions()
+      if (perm.display !== 'granted') {
+        return { billCount: 0, plannerCount: 0 }
+      }
+
+      await Promise.all([ensureAndroidChannel(), ensurePlannerAndroidChannel()])
+
+      // Cancel ALL pending notifications so legacy v1.1 IDs (>= 1_000_000_000) can never linger or double-fire
+      const pending = await LocalNotifications.getPending()
+      if (pending.notifications.length > 0) {
+        await LocalNotifications.cancel({
+          notifications: pending.notifications.map((n) => ({ id: n.id })),
+        })
+      }
+
+      const now = new Date()
+      const bills = overrides?.bills ?? readStoredBillsFromLocal()
+      const plannerSnap = overrides?.plannerSnapshot ?? readStoredPlannerFromLocal()
+
+      const billSchemas: LocalNotificationSchema[] = []
+      for (const bill of bills) {
+        billSchemas.push(...buildNotificationsForBill(bill, now))
+      }
+
+      const plannerSchemas = buildScheduledPlannerNotifications(plannerSnap, now)
+
+      // Deduplicate by notification ID as an extra safety guarantee
+      const byId = new Map<number, LocalNotificationSchema>()
+      for (const item of [...billSchemas, ...plannerSchemas]) {
+        byId.set(item.id, item)
+      }
+
+      const combined = Array.from(byId.values())
+      if (combined.length > 0) {
+        await LocalNotifications.schedule({ notifications: combined })
+      }
+
+      return {
+        billCount: billSchemas.length,
+        plannerCount: plannerSchemas.length,
+      }
+    } catch {
+      return { billCount: 0, plannerCount: 0 }
+    }
+  })
+
+  notificationSyncMutex = nextRun.catch(() => ({ billCount: 0, plannerCount: 0 }))
+  return nextRun
+}
+
+export async function syncScheduledBillNotifications(bills: BillItem[]): Promise<number> {
+  const counts = await syncAllMCoreNotifications({ bills })
+  return counts.billCount
 }
 
 export async function fireInstantTestNotification(

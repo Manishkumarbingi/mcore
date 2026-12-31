@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
+import { syncAllMCoreNotifications } from '../notifications/notificationService'
 import {
   billsStore,
   checkBrowserPost11AmNotifications,
@@ -56,6 +57,7 @@ export async function preloadAppResources(): Promise<void> {
     plannerStore.hydrate(),
   ])
   runPlannerDailyMaintenance()
+  await syncAllMCoreNotifications()
   void checkBrowserPost11AmNotifications()
 }
 
